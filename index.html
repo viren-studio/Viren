@@ -1297,11 +1297,8 @@
 
       folders.forEach((folder, idx) => {
         const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
-        const safeUrl = safeExternalUrl(folder.cosplayerUrl);
         const nameDisplay = folder.cosplayer
-          ? (safeUrl
-              ? `Name: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escapeHtml(folder.cosplayer)} ↗</a>`
-              : `Name: ${escapeHtml(folder.cosplayer)}`)
+          ? `Name: ${escapeHtml(folder.cosplayer)}`
           : `${folder.items.length} ${fileUnit}`;
         const sourceLine = folder.source
           ? `<div class="card-source">${t.sourceLabel}: ${escapeHtml(folder.source)}</div>`
