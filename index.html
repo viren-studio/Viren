@@ -899,6 +899,17 @@
           { type: 'photo', src: '1797667284104.png', title: '2' },
           { type: 'photo', src: '1797667287484.png', title: '3' }
         ]
+      },
+      {
+        title: '牙牙 Cosplay Rem - Re:Zero − Starting Life in Another World',
+        cosplayer: '牙牙',
+        cover: '牙牙 Rem 1.png',
+        items: [
+          { type: 'photo', src: '牙牙 Rem 1.png', title: '1' },
+          { type: 'photo', src: '牙牙 Rem 2.png', title: '2' },
+          { type: 'photo', src: '牙牙 Rem 3.png', title: '3' },
+          { type: 'photo', src: '牙牙 Rem 4.png', title: '4' }
+        ]
       }
     ];
 
@@ -997,10 +1008,16 @@
       if (e.target === shinyModal) shinyModal.hidden = true;
     });
 
+    function mediaUrl(path) {
+      return encodeURI(path);
+    }
+
     async function downloadFile(url, filename, event) {
       if (event) event.stopPropagation();
+      const encoded = mediaUrl(url);
       try {
-        const res = await fetch(url);
+        const res = await fetch(encoded);
+        if (!res.ok) throw new Error('fetch failed');
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1011,7 +1028,7 @@
         a.remove();
         URL.revokeObjectURL(blobUrl);
       } catch (err) {
-        window.open(url, '_blank');
+        window.open(encoded, '_blank');
       }
     }
 
@@ -1038,7 +1055,7 @@
         card.className = 'card';
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${folder.cover}" alt="${folder.title}" loading="lazy" />
+            <img src="${mediaUrl(folder.cover)}" alt="${folder.title}" loading="lazy" />
             <span class="badge">${folder.items.length} ${fileUnit}</span>
           </div>
           <div class="card-body">
@@ -1075,7 +1092,7 @@
       folder.items.forEach((item, idx) => {
         const card = document.createElement('article');
         card.className = 'card';
-        const thumbSrc = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
+        const thumbSrc = mediaUrl(item.type === 'video' ? (item.thumb || folder.cover) : item.src);
         const altText = formatItemTitle(item);
         card.innerHTML = `
           <div class="thumb-wrap">
@@ -1084,10 +1101,11 @@
             ${item.type === 'video' ? '<div class="play-icon">▶</div>' : ''}
           </div>
           <div class="card-body">
-            <button class="btn-download" type="button" onclick="downloadFile('${item.src}', '${item.src}', event)">${t.download}</button>
+            <button class="btn-download" type="button">${t.download}</button>
           </div>
         `;
         card.querySelector('.thumb-wrap').addEventListener('click', () => openLightbox(idx));
+        card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
         grid.appendChild(card);
       });
 
@@ -1107,21 +1125,22 @@
       const folder = folders[currentFolderIndex];
       const item = folder.items[currentIndex];
       const titleText = formatItemTitle(item);
+      const srcUrl = mediaUrl(item.src);
       lbMediaWrap.innerHTML = '';
       if (item.type === 'video') {
         const video = document.createElement('video');
-        video.src = item.src;
+        video.src = srcUrl;
         video.controls = true;
         video.autoplay = true;
         lbMediaWrap.appendChild(video);
       } else {
         const img = document.createElement('img');
-        img.src = item.src;
+        img.src = srcUrl;
         img.alt = titleText;
         lbMediaWrap.appendChild(img);
       }
       lbTitle.textContent = '';
-      lbDownload.href = item.src;
+      lbDownload.href = srcUrl;
       lbDownload.setAttribute('download', item.src);
       lbDownload.onclick = (e) => {
         e.preventDefault();
