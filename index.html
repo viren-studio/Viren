@@ -786,6 +786,7 @@
       }
     ];
 
+    const heroSection = document.getElementById('heroSection');
     const grid = document.getElementById('grid');
     const backBtn = document.getElementById('backBtn');
     const sectionTitle = document.getElementById('sectionTitle');
@@ -886,6 +887,7 @@
     function renderFolders() {
       const t = i18n[currentLang];
       currentFolderIndex = null;
+      heroSection.hidden = false;
       backBtn.hidden = true;
       cosplayerTag.hidden = true;
       sectionTitle.innerHTML = `${camSvgSmall} ${t.album}`;
@@ -919,6 +921,7 @@
       const t = i18n[currentLang];
       const folder = folders[folderIndex];
       currentFolderIndex = folderIndex;
+      heroSection.hidden = true;
       backBtn.hidden = false;
       sectionTitle.textContent = folder.title;
       const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
