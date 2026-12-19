@@ -542,6 +542,46 @@
       box-shadow: 0 0 14px rgba(124, 179, 255, 0.36);
     }
 
+    .fast-scroll-track {
+      position: fixed;
+      top: 4.5rem;
+      right: 4px;
+      bottom: 1.25rem;
+      width: 24px;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .fast-scroll-track.visible,
+    .fast-scroll-track.dragging {
+      opacity: 1;
+    }
+
+    .fast-scroll-thumb {
+      position: absolute;
+      right: 0;
+      width: 10px;
+      min-height: 44px;
+      border-radius: 999px;
+      background: rgba(124, 179, 255, 0.42);
+      border: 1px solid rgba(199, 224, 255, 0.48);
+      box-shadow: 0 0 12px rgba(124, 179, 255, 0.25);
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      transform: translateY(0);
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    .fast-scroll-track.dragging .fast-scroll-thumb,
+    .fast-scroll-thumb:hover {
+      width: 14px;
+      background: var(--accent);
+      cursor: grabbing;
+    }
+
     footer {
       margin-top: auto;
       border-top: 1px solid var(--border);
@@ -869,6 +909,10 @@
     <section class="grid" id="grid"></section>
   </main>
 
+  <div class="fast-scroll-track" id="fastScrollTrack" aria-hidden="true">
+    <div class="fast-scroll-thumb" id="fastScrollThumb"></div>
+  </div>
+
   <footer>
     <div class="container">
       <div class="socials">
@@ -1090,6 +1134,10 @@
     const lbPrev = document.getElementById('lbPrev');
     const lbNext = document.getElementById('lbNext');
 
+    const fsTrack = document.getElementById('fastScrollTrack');
+    const fsThumb = document.getElementById('fastScrollThumb');
+    let fsDragging = false;
+
     let currentFolderIndex = null;
     let currentIndex = 0;
     let isDownloadingAll = false;
@@ -1112,6 +1160,56 @@
         return '';
       }
     }
+
+    function syncFastScroll() {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const trackRect = fsTrack.getBoundingClientRect();
+      const usable = Math.max(1, trackRect.height - fsThumb.offsetHeight);
+
+      if (maxScroll <= window.innerHeight * 0.25 || trackRect.height <= 0) {
+        fsTrack.classList.remove('visible');
+        return;
+      }
+
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      fsThumb.style.transform = `translateY(${ratio * usable}px)`;
+      fsTrack.classList.add('visible');
+    }
+
+    function scrollFromClientY(clientY) {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const trackRect = fsTrack.getBoundingClientRect();
+      const half = fsThumb.offsetHeight / 2;
+      const usable = Math.max(1, trackRect.height - fsThumb.offsetHeight);
+      const pos = Math.min(usable, Math.max(0, clientY - trackRect.top - half));
+      window.scrollTo({ top: (pos / usable) * maxScroll, behavior: 'auto' });
+    }
+
+    fsThumb.addEventListener('pointerdown', (e) => {
+      fsDragging = true;
+      fsThumb.setPointerCapture(e.pointerId);
+      fsTrack.classList.add('dragging');
+      scrollFromClientY(e.clientY);
+    });
+
+    fsThumb.addEventListener('pointermove', (e) => {
+      if (!fsDragging) return;
+      scrollFromClientY(e.clientY);
+    });
+
+    function stopFastScrollDrag() {
+      if (!fsDragging) return;
+      fsDragging = false;
+      fsTrack.classList.remove('dragging');
+      syncFastScroll();
+    }
+
+    fsThumb.addEventListener('pointerup', stopFastScrollDrag);
+    fsThumb.addEventListener('pointercancel', stopFastScrollDrag);
+    window.addEventListener('scroll', syncFastScroll, { passive: true });
+    window.addEventListener('resize', syncFastScroll);
 
     function applyStaticText() {
       const t = i18n[currentLang];
@@ -1322,6 +1420,8 @@
         card.addEventListener('click', () => renderFolderItems(idx));
         grid.appendChild(card);
       });
+
+      requestAnimationFrame(syncFastScroll);
     }
 
     function renderFolderItems(folderIndex, shouldScroll = true) {
@@ -1383,6 +1483,8 @@
       if (shouldScroll) {
         document.getElementById('galeri').scrollIntoView({ behavior: 'smooth' });
       }
+
+      requestAnimationFrame(syncFastScroll);
     }
 
     function openLightbox(index) {
@@ -1474,6 +1576,7 @@
 
     applyStaticText();
     renderFolders();
+    syncFastScroll();
 
     const pCanvas = document.getElementById('particles');
     const pCtx = pCanvas.getContext('2d');
