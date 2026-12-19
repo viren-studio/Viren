@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
     :root {
       --bg: #070b14;
       --card: #0e1422;
@@ -103,6 +109,31 @@
       stroke: var(--accent);
     }
 
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(124, 179, 255, 0.3);
+      background: var(--card);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .nav-icon-btn:hover {
+      border-color: var(--accent);
+      transform: scale(1.06);
+      box-shadow: 0 0 12px rgba(124, 179, 255, 0.35);
+    }
+
     .lang-switch {
       display: inline-flex;
       background: var(--card);
@@ -159,6 +190,37 @@
       background: linear-gradient(90deg, rgba(7, 11, 20, 0.90) 0%, rgba(7, 11, 20, 0.60) 48%, rgba(7, 11, 20, 0.12) 100%);
       z-index: 1;
       pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 2px;
+      background: conic-gradient(
+        from var(--angle),
+        transparent 0deg 260deg,
+        rgba(124, 179, 255, 0.25) 300deg,
+        #7cb3ff 342deg,
+        #d8ecff 356deg,
+        transparent 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 8px rgba(124, 179, 255, 0.45));
+      animation: heroNeonSpin 4.5s linear infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    @keyframes heroNeonSpin {
+      to {
+        --angle: 360deg;
+      }
     }
 
     .hero-content {
@@ -517,6 +579,18 @@
       opacity: 0.85;
     }
 
+    .shiny-pill {
+      display: inline-block;
+      margin: 0 auto;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(124, 179, 255, 0.12);
+      border: 1px solid rgba(124, 179, 255, 0.35);
+      color: var(--accent);
+    }
+
     .modal-btn {
       margin-top: 0.35rem;
       width: 100%;
@@ -641,9 +715,19 @@
         Viren <span>Gallery</span>
       </a>
 
-      <div class="lang-switch" aria-label="Language switcher">
-        <button class="lang-btn active" id="btnEn" type="button">EN</button>
-        <button class="lang-btn" id="btnId" type="button">ID</button>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" id="shinyBtn" type="button" aria-label="Shiny">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
+            <path d="M19 3v3"></path>
+            <path d="M17.5 4.5h3"></path>
+          </svg>
+        </button>
+
+        <div class="lang-switch" aria-label="Language switcher">
+          <button class="lang-btn active" id="btnEn" type="button">EN</button>
+          <button class="lang-btn" id="btnId" type="button">ID</button>
+        </div>
       </div>
     </div>
   </header>
@@ -684,6 +768,7 @@
     </div>
   </footer>
 
+  <!-- Modal Notice / Pemberitahuan -->
   <div class="modal-backdrop" id="noticeModal" hidden role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="modal-card">
       <div class="modal-icon" aria-hidden="true">
@@ -699,6 +784,25 @@
         <div class="modal-contact-box" id="noticeContact"></div>
       </div>
       <button class="modal-btn" id="noticeCloseBtn" type="button">Understood</button>
+    </div>
+  </div>
+
+  <!-- Modal Shiny -->
+  <div class="modal-backdrop" id="shinyModal" hidden role="dialog" aria-modal="true" aria-labelledby="shinyModalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
+          <path d="M19 3v3"></path>
+          <path d="M17.5 4.5h3"></path>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="shinyModalTitle">Shiny</h3>
+      <div class="modal-body">
+        <p id="shinyModalText">Special interactive features will appear here.</p>
+        <span class="shiny-pill" id="shinyStatus">Coming Soon</span>
+      </div>
+      <button class="modal-btn" id="shinyCloseBtn" type="button">Close</button>
     </div>
   </div>
 
@@ -734,7 +838,11 @@
         noticeMain: 'Viren Gallery does not claim ownership of these photos. All credits go to the original cosplayer and photographer. Please visit the original sources such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others.',
         noticeContact: 'Content removal requests for copyright owners:<br>contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
         noticeFooter: 'Notice: Viren Gallery does not claim ownership of these photos. All credits go to the original cosplayer and photographer. Sources: Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others. Content removal: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
-        noticeBtn: 'Understood'
+        noticeBtn: 'Understood',
+        shinyModalTitle: 'Shiny',
+        shinyModalText: 'Special interactive features will appear here.',
+        shinyStatus: 'Coming Soon',
+        shinyClose: 'Close'
       },
       id: {
         heroSub: 'Discover. Enjoy. Download.',
@@ -755,7 +863,11 @@
         noticeMain: 'Viren Gallery tidak mengklaim kepemilikan atas foto-foto ini. Seluruh kredit diberikan kepada cosplayer dan fotografer aslinya. Silakan kunjungi sumber asli berupa Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan lainnya.',
         noticeContact: 'Pengajuan penghapusan konten bagi pemilik konten:<br>hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
         noticeFooter: 'Pemberitahuan: Viren Gallery tidak mengklaim kepemilikan atas foto-foto ini. Seluruh kredit diberikan kepada cosplayer dan fotografer aslinya. Sumber asli: Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan lainnya. Pengajuan penghapusan konten: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
-        noticeBtn: 'Mengerti'
+        noticeBtn: 'Mengerti',
+        shinyModalTitle: 'Shiny',
+        shinyModalText: 'Fitur spesial akan muncul di sini.',
+        shinyStatus: 'Segera',
+        shinyClose: 'Tutup'
       }
     };
 
@@ -809,6 +921,13 @@
     const noticeContact = document.getElementById('noticeContact');
     const noticeCloseBtn = document.getElementById('noticeCloseBtn');
 
+    const shinyBtn = document.getElementById('shinyBtn');
+    const shinyModal = document.getElementById('shinyModal');
+    const shinyModalTitle = document.getElementById('shinyModalTitle');
+    const shinyModalText = document.getElementById('shinyModalText');
+    const shinyStatus = document.getElementById('shinyStatus');
+    const shinyCloseBtn = document.getElementById('shinyCloseBtn');
+
     const lightbox = document.getElementById('lightbox');
     const lbMediaWrap = document.getElementById('lbMediaWrap');
     const lbTitle = document.getElementById('lbTitle');
@@ -834,6 +953,10 @@
       noticeContact.innerHTML = t.noticeContact;
       noticeCloseBtn.textContent = t.noticeBtn;
       footerNotice.innerHTML = t.noticeFooter;
+      shinyModalTitle.textContent = t.shinyModalTitle;
+      shinyModalText.textContent = t.shinyModalText;
+      shinyStatus.textContent = t.shinyStatus;
+      shinyCloseBtn.textContent = t.shinyClose;
       btnEn.classList.toggle('active', currentLang === 'en');
       btnId.classList.toggle('active', currentLang === 'id');
     }
@@ -862,6 +985,16 @@
     noticeCloseBtn.addEventListener('click', () => {
       sessionStorage.setItem('viren_notice_seen', '1');
       noticeModal.hidden = true;
+    });
+
+    shinyBtn.addEventListener('click', () => {
+      shinyModal.hidden = false;
+    });
+    shinyCloseBtn.addEventListener('click', () => {
+      shinyModal.hidden = true;
+    });
+    shinyModal.addEventListener('click', (e) => {
+      if (e.target === shinyModal) shinyModal.hidden = true;
     });
 
     async function downloadFile(url, filename, event) {
