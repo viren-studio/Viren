@@ -386,6 +386,7 @@
       padding: 0.5rem 1.2rem;
       border-radius: 999px;
       font-size: 0.85rem;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -482,6 +483,24 @@
     let currentFolder = null;
     let currentIndex = 0;
 
+    async function downloadFile(url, filename, event) {
+      if (event) event.stopPropagation();
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || url.split('/').pop();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        window.open(url, '_blank');
+      }
+    }
+
     function renderFolders() {
       currentFolder = null;
       backBtn.hidden = true;
@@ -530,7 +549,7 @@
           </div>
           <div class="card-body">
             <div class="card-title">${item.title}</div>
-            <a class="btn-download" href="${item.src}" download onclick="event.stopPropagation()">↓ Download</a>
+            <button class="btn-download" type="button" onclick="downloadFile('${item.src}', '${item.src}', event)">↓ Download</button>
           </div>
         `;
         card.querySelector('.thumb-wrap').addEventListener('click', () => openLightbox(idx));
@@ -564,6 +583,11 @@
       }
       lbTitle.textContent = `${item.title} (${currentIndex + 1}/${currentFolder.items.length})`;
       lbDownload.href = item.src;
+      lbDownload.setAttribute('download', item.src);
+      lbDownload.onclick = (e) => {
+        e.preventDefault();
+        downloadFile(item.src, item.src, e);
+      };
     }
 
     function closeLightbox() {
@@ -592,7 +616,6 @@
       renderFolders();
     });
 
-    // Tampilkan daftar folder saat halaman pertama dibuka
     renderFolders();
   </script>
 </body>
