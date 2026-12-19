@@ -140,11 +140,12 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
     .section-head h2 {
       font-family: 'Playfair Display', serif;
-      font-size: 1.5rem;
+      font-size: 1.4rem;
     }
 
     .back-btn {
@@ -167,6 +168,18 @@
     .count-badge {
       color: var(--muted);
       font-size: 0.85rem;
+    }
+
+    .cosplayer-tag {
+      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin: -0.6rem 0 1.25rem;
+      display: block;
+    }
+
+    .cosplayer-tag[hidden] {
+      display: none;
     }
 
     /* Grid */
@@ -415,13 +428,14 @@
       <span class="count-badge" id="countBadge">0 folder</span>
     </div>
 
+    <p class="cosplayer-tag" id="cosplayerTag" hidden></p>
+
     <section class="grid" id="grid"></section>
   </main>
 
   <footer>
     <div class="container">
       <div class="socials">
-        <!-- Ganti username IG dan TikTok kamu di bawah ini -->
         <a href="https://instagram.com/username" target="_blank" rel="noopener">Instagram</a>
         <a href="https://tiktok.com/@username" target="_blank" rel="noopener">TikTok</a>
       </div>
@@ -447,7 +461,8 @@
     // ==============================
     const folders = [
       {
-        title: 'Set Cosplay 1',
+        title: 'FragileDaisy Cosplay Grea - Manaria Friends',
+        cosplayer: 'FragileDaisy',
         cover: '1795315053440.png',
         items: [
           { type: 'photo', src: '1795315053440.png', title: 'Foto 1' },
@@ -457,7 +472,8 @@
       }
       // Contoh menambah folder kedua nanti:
       // ,{
-      //   title: 'Set Cosplay 2',
+      //   title: 'Nama Karakter 2',
+      //   cosplayer: 'Nama Cosplayer 2',
       //   cover: 'nama_cover.jpg',
       //   items: [
       //     { type: 'photo', src: 'foto1.png', title: 'Foto 1' },
@@ -470,6 +486,7 @@
     const backBtn = document.getElementById('backBtn');
     const sectionTitle = document.getElementById('sectionTitle');
     const countBadge = document.getElementById('countBadge');
+    const cosplayerTag = document.getElementById('cosplayerTag');
     const homeLogo = document.getElementById('homeLogo');
 
     const lightbox = document.getElementById('lightbox');
@@ -504,6 +521,7 @@
     function renderFolders() {
       currentFolder = null;
       backBtn.hidden = true;
+      cosplayerTag.hidden = true;
       sectionTitle.textContent = '✦ Album';
       countBadge.textContent = `${folders.length} folder`;
       grid.innerHTML = '';
@@ -519,7 +537,7 @@
           <div class="card-body">
             <div>
               <div class="card-title">${folder.title}</div>
-              <div class="card-sub">Folder · ${folder.items.length} item</div>
+              <div class="card-sub">${folder.cosplayer ? `Name: ${folder.cosplayer}` : `Folder · ${folder.items.length} item`}</div>
             </div>
             <button class="btn-download" type="button">Buka Folder →</button>
           </div>
@@ -535,6 +553,12 @@
       backBtn.hidden = false;
       sectionTitle.textContent = folder.title;
       countBadge.textContent = `${folder.items.length} file`;
+      if (folder.cosplayer) {
+        cosplayerTag.textContent = `Name: ${folder.cosplayer}`;
+        cosplayerTag.hidden = false;
+      } else {
+        cosplayerTag.hidden = true;
+      }
       grid.innerHTML = '';
 
       folder.items.forEach((item, idx) => {
