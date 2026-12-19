@@ -551,12 +551,14 @@
       z-index: 45;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transform: translateX(10px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .fast-scroll-track.visible,
     .fast-scroll-track.dragging {
       opacity: 1;
+      transform: translateX(0);
     }
 
     .fast-scroll-thumb {
@@ -1137,6 +1139,7 @@
     const fsTrack = document.getElementById('fastScrollTrack');
     const fsThumb = document.getElementById('fastScrollThumb');
     let fsDragging = false;
+    let fsHideTimer = null;
 
     let currentFolderIndex = null;
     let currentIndex = 0;
@@ -1168,6 +1171,7 @@
       const usable = Math.max(1, trackRect.height - fsThumb.offsetHeight);
 
       if (maxScroll <= window.innerHeight * 0.25 || trackRect.height <= 0) {
+        clearTimeout(fsHideTimer);
         fsTrack.classList.remove('visible');
         return;
       }
@@ -1175,6 +1179,13 @@
       const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       fsThumb.style.transform = `translateY(${ratio * usable}px)`;
       fsTrack.classList.add('visible');
+
+      clearTimeout(fsHideTimer);
+      if (!fsDragging) {
+        fsHideTimer = setTimeout(() => {
+          fsTrack.classList.remove('visible');
+        }, 1200);
+      }
     }
 
     function scrollFromClientY(clientY) {
@@ -1191,6 +1202,7 @@
       fsDragging = true;
       fsThumb.setPointerCapture(e.pointerId);
       fsTrack.classList.add('dragging');
+      clearTimeout(fsHideTimer);
       scrollFromClientY(e.clientY);
     });
 
