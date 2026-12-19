@@ -1086,6 +1086,9 @@
 
       folders.forEach((folder, idx) => {
         const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
+        const sourceLine = folder.source
+          ? `<div class="card-sub">${t.sourceLabel}: ${folder.source}</div>`
+          : '';
         const card = document.createElement('article');
         card.className = 'card';
         card.innerHTML = `
@@ -1097,6 +1100,7 @@
             <div>
               <div class="card-title">${folder.title}</div>
               <div class="card-sub">${folder.cosplayer ? `Name: ${folder.cosplayer}` : `${folder.items.length} ${fileUnit}`}</div>
+              ${sourceLine}
             </div>
             <button class="btn-download" type="button">${t.openFolder}</button>
           </div>
