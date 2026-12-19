@@ -644,7 +644,7 @@
       <div class="hero-content">
         <h1 class="hero-title">Viren<br><span>Gallery</span></h1>
         <p id="heroSub">Discover. Enjoy. Download.</p>
-        <a href="#galeri" class="hero-btn" id="heroBtn">View Folders →</a>
+        <a href="#galeri" class="hero-btn" id="heroBtn">View Collections →</a>
       </div>
     </section>
 
@@ -653,7 +653,7 @@
         <button class="back-btn" id="backBtn" hidden>← Back</button>
         <h2 id="sectionTitle"></h2>
       </div>
-      <span class="count-badge" id="countBadge">0 folder</span>
+      <span class="count-badge" id="countBadge">0 koleksi</span>
     </div>
 
     <p class="cosplayer-tag" id="cosplayerTag" hidden></p>
@@ -710,13 +710,13 @@
     const i18n = {
       en: {
         heroSub: 'Discover. Enjoy. Download.',
-        heroBtn: 'View Folders →',
-        album: 'Album',
+        heroBtn: 'View Collections →',
+        album: 'Collections',
         back: '← Back',
-        openFolder: 'Open Folder →',
+        openFolder: 'Open Collection →',
         download: '↓ Download',
-        folderUnit: 'folder',
-        foldersUnit: 'folders',
+        folderUnit: 'collection',
+        foldersUnit: 'collections',
         fileUnit: 'file',
         filesUnit: 'files',
         photoLabel: 'Photo',
@@ -731,13 +731,13 @@
       },
       id: {
         heroSub: 'Discover. Enjoy. Download.',
-        heroBtn: 'Lihat Folder →',
-        album: 'Album',
+        heroBtn: 'Lihat Koleksi →',
+        album: 'Koleksi',
         back: '← Kembali',
-        openFolder: 'Buka Folder →',
+        openFolder: 'Buka Koleksi →',
         download: '↓ Unduh',
-        folderUnit: 'folder',
-        foldersUnit: 'folder',
+        folderUnit: 'koleksi',
+        foldersUnit: 'koleksi',
         fileUnit: 'file',
         filesUnit: 'file',
         photoLabel: 'Foto',
@@ -761,7 +761,7 @@
       </svg>`;
 
     // ==============================
-    // DATA FOLDER & ISI GALERI
+    // DATA KOLEKSI & ISI GALERI
     // ==============================
     const folders = [
       {
@@ -773,7 +773,8 @@
           { type: 'photo', src: '1795315048719.png', title: '2' },
           { type: 'photo', src: '1795315057689.png', title: '3' }
         ]
-      },      {
+      },
+      {
         title: '千千结 Cosplay Evanescia - Honkai Star Rail',
         cosplayer: '千千结',
         cover: '1797667280894.png',
