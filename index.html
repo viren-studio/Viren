@@ -314,11 +314,23 @@
       font-size: 0.85rem;
     }
 
+    .collection-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      margin: -0.6rem 0 1.25rem;
+    }
+
     .cosplayer-tag {
       color: var(--accent);
       font-size: 0.92rem;
       font-weight: 500;
-      margin: -0.6rem 0 1.25rem;
+      display: block;
+    }
+
+    .source-tag {
+      color: var(--muted);
+      font-size: 0.85rem;
       display: block;
     }
 
@@ -752,7 +764,10 @@
       <span class="count-badge" id="countBadge">0 koleksi</span>
     </div>
 
-    <p class="cosplayer-tag" id="cosplayerTag" hidden></p>
+    <div class="collection-meta" id="collectionMeta" hidden>
+      <span class="cosplayer-tag" id="cosplayerTag"></span>
+      <span class="source-tag" id="sourceTag"></span>
+    </div>
 
     <section class="grid" id="grid"></section>
   </main>
@@ -834,6 +849,7 @@
         videoLabel: 'Video',
         prev: '← Prev',
         next: 'Next →',
+        sourceLabel: 'Source',
         noticeTitle: 'Notice',
         noticeMain: 'Viren Gallery does not claim ownership of these photos. All credits go to the original cosplayer and photographer. Please visit the original sources such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others.',
         noticeContact: 'Content removal requests for copyright owners:<br>contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -859,6 +875,7 @@
         videoLabel: 'Video',
         prev: '← Sebelumnya',
         next: 'Berikutnya →',
+        sourceLabel: 'Sumber',
         noticeTitle: 'Pemberitahuan',
         noticeMain: 'Viren Gallery tidak mengklaim kepemilikan atas foto-foto ini. Seluruh kredit diberikan kepada cosplayer dan fotografer aslinya. Silakan kunjungi sumber asli berupa Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan lainnya.',
         noticeContact: 'Pengajuan penghapusan konten bagi pemilik konten:<br>hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -883,6 +900,7 @@
       {
         title: 'FragileDaisy Cosplay Grea - Manaria Friends',
         cosplayer: 'FragileDaisy',
+        source: 'Xiaohongshu',
         cover: '1795315053440.png',
         items: [
           { type: 'photo', src: '1795315053440.png', title: '1' },
@@ -893,6 +911,7 @@
       {
         title: '千千结 Cosplay Evanescia - Honkai Star Rail',
         cosplayer: '千千结',
+        source: 'Xiaohongshu',
         cover: '1797667280894.png',
         items: [
           { type: 'photo', src: '1797667280894.png', title: '1' },
@@ -903,6 +922,7 @@
       {
         title: '牙牙 Cosplay Rem - Re:Zero − Starting Life in Another World',
         cosplayer: '牙牙',
+        source: 'Xiaohongshu',
         cover: '牙牙 Rem 1.png',
         items: [
           { type: 'photo', src: '牙牙 Rem 1.png', title: '1' },
@@ -914,6 +934,7 @@
       {
         title: 'NEKO不是小小鹿 Cosplay Remielle - Zenless Zone Zero',
         cosplayer: 'NEKO不是小小鹿',
+        source: 'Xiaohongshu',
         cover: 'NEKO不是小小鹿 - Remielle 01.png',
         items: [
           { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 01.png', title: '1' },
@@ -930,7 +951,9 @@
     const backBtn = document.getElementById('backBtn');
     const sectionTitle = document.getElementById('sectionTitle');
     const countBadge = document.getElementById('countBadge');
+    const collectionMeta = document.getElementById('collectionMeta');
     const cosplayerTag = document.getElementById('cosplayerTag');
+    const sourceTag = document.getElementById('sourceTag');
     const homeLogo = document.getElementById('homeLogo');
     const heroSub = document.getElementById('heroSub');
     const heroBtn = document.getElementById('heroBtn');
@@ -1055,7 +1078,7 @@
       currentFolderIndex = null;
       heroSection.hidden = false;
       backBtn.hidden = true;
-      cosplayerTag.hidden = true;
+      collectionMeta.hidden = true;
       sectionTitle.innerHTML = `${camSvgSmall} ${t.album}`;
       const fUnit = folders.length === 1 ? t.folderUnit : t.foldersUnit;
       countBadge.textContent = `${folders.length} ${fUnit}`;
@@ -1093,12 +1116,23 @@
       const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
       countBadge.textContent = `${folder.items.length} ${fileUnit}`;
 
+      let hasMeta = false;
       if (folder.cosplayer) {
         cosplayerTag.textContent = `Name: ${folder.cosplayer}`;
         cosplayerTag.hidden = false;
+        hasMeta = true;
       } else {
         cosplayerTag.hidden = true;
       }
+
+      if (folder.source) {
+        sourceTag.textContent = `${t.sourceLabel}: ${folder.source}`;
+        sourceTag.hidden = false;
+        hasMeta = true;
+      } else {
+        sourceTag.hidden = true;
+      }
+      collectionMeta.hidden = !hasMeta;
 
       grid.innerHTML = '';
       folder.items.forEach((item, idx) => {
