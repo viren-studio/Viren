@@ -132,7 +132,7 @@
       color: #070b14;
     }
 
-    /* Hero Banner */
+    /* Hero Banner with Video */
     .hero {
       position: relative;
       margin-top: 1.5rem;
@@ -141,20 +141,33 @@
       min-height: 290px;
       display: flex;
       align-items: center;
-      background: #0e1422 url('banner.jpg') center/cover no-repeat;
-      border: 1px solid var(--border);
+      background: #0e1422;
+      border: 1px solid rgba(124, 179, 255, 0.25);
+      box-shadow: 0 0 28px rgba(124, 179, 255, 0.12);
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
     }
 
     .hero::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.65) 48%, rgba(7, 11, 20, 0.15) 100%);
+      background: linear-gradient(90deg, rgba(7, 11, 20, 0.90) 0%, rgba(7, 11, 20, 0.60) 48%, rgba(7, 11, 20, 0.12) 100%);
+      z-index: 1;
+      pointer-events: none;
     }
 
     .hero-content {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       padding: 2.25rem;
       max-width: 460px;
     }
@@ -415,7 +428,7 @@
       opacity: 0.85;
     }
 
-    /* Disclaimer Modal (Improved UI) */
+    /* Disclaimer Modal */
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -625,6 +638,9 @@
 
   <main class="container">
     <section class="hero" id="heroSection">
+      <video class="hero-video" autoplay loop muted playsinline poster="banner.jpg">
+        <source src="banner.mp4" type="video/mp4" />
+      </video>
       <div class="hero-content">
         <h1 class="hero-title">Viren<br><span>Gallery</span></h1>
         <p id="heroSub">Discover. Enjoy. Download.</p>
@@ -657,7 +673,7 @@
   </footer>
 
   <!-- Disclaimer Modal -->
-  <div class="modal-backdrop" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="modal-backdrop" id="noticeModal" hidden role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="modal-card">
       <div class="modal-icon" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -822,10 +838,15 @@
     btnEn.addEventListener('click', () => setLanguage('en'));
     btnId.addEventListener('click', () => setLanguage('id'));
 
-    // Pop-up Peringatan (selalu muncul setiap buka / refresh web)
-    noticeModal.hidden = false;
+    // Pop-up Peringatan (muncul sekali tiap sesi masuk, tidak muncul saat refresh)
+    if (!sessionStorage.getItem('viren_notice_seen')) {
+      noticeModal.hidden = false;
+    } else {
+      noticeModal.hidden = true;
+    }
 
     noticeCloseBtn.addEventListener('click', () => {
+      sessionStorage.setItem('viren_notice_seen', '1');
       noticeModal.hidden = true;
     });
 
