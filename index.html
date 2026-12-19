@@ -546,8 +546,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 1rem;
+      justify-content: space-between;
+      padding: 4.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
       gap: 0.9rem;
     }
 
@@ -566,8 +566,10 @@
     }
 
     .lb-media-wrap {
+      flex: 1;
+      width: 100%;
       max-width: 92vw;
-      max-height: 68vh;
+      max-height: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -577,34 +579,32 @@
     .lb-media-wrap img,
     .lb-media-wrap video {
       max-width: 92vw;
-      max-height: 68vh;
+      max-height: 100%;
       border-radius: 12px;
       object-fit: contain;
     }
 
     .lb-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
       gap: 0.55rem;
       width: min(100%, 440px);
+      margin-top: auto;
     }
 
     #lbTitle {
-      flex: 0 0 100%;
-      text-align: center;
-      font-size: 0.9rem;
-      color: #cbd5e1;
+      display: none;
     }
 
     .lb-nav,
     .lb-dl {
       flex: 1 1 0;
       min-width: 0;
-      padding: 0.52rem 0.65rem;
+      padding: 0.58rem 0.65rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       text-align: center;
       white-space: nowrap;
       cursor: pointer;
@@ -980,7 +980,7 @@
         img.alt = titleText;
         lbMediaWrap.appendChild(img);
       }
-      lbTitle.textContent = `${titleText} (${currentIndex + 1}/${folder.items.length})`;
+      lbTitle.textContent = '';
       lbDownload.href = item.src;
       lbDownload.setAttribute('download', item.src);
       lbDownload.onclick = (e) => {
