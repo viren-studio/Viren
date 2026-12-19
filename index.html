@@ -1,728 +1,450 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Viren Gallery</title>
-  <meta name="description" content="Viren Gallery: koleksi foto dan video cosplay. Discover. Enjoy. Download.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070b14;
-      --card: #0e1422;
-      --line: #1c2538;
-      --line-strong: #2a3753;
-      --text: #e8eefb;
-      --muted: #8b97b3;
+      --surface: #0e1422;
+      --surface-2: #141c2f;
+      --border: rgba(148, 179, 255, 0.14);
+      --text: #eef3ff;
+      --muted: #8b99b8;
       --accent: #7cb3ff;
-      --on-accent: #06101f;
-      --display: "Playfair Display", Georgia, "Times New Roman", serif;
-      --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --radius: 16px;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 76px;
-      -webkit-text-size-adjust: 100%;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      font-family: var(--body);
-      font-size: 1rem;
-      line-height: 1.6;
+      min-height: 100vh;
+      line-height: 1.5;
     }
 
-    .wrap { width: min(100% - 2rem, 1240px); margin-inline: auto; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    /* ---------- Navbar ---------- */
-    .navbar {
+    /* Navbar */
+    header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(7, 11, 20, 0.88);
-      -webkit-backdrop-filter: blur(12px);
+      z-index: 40;
+      background: rgba(7, 11, 20, 0.85);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--border);
     }
 
-    .navbar-inner {
+    .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      min-height: 64px;
+      height: 64px;
     }
 
-    .logo {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: 1.3rem;
+    .brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
       color: var(--text);
       text-decoration: none;
-      white-space: nowrap;
     }
 
-    /* ---------- Hero ---------- */
+    .brand span {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    /* Hero Banner */
     .hero {
-      position: relative;
+      margin: 22px 0 30px;
+      min-height: 260px;
+      padding: 44px 32px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background-image:
+        linear-gradient(90deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.65) 45%, rgba(7, 11, 20, 0.15) 100%),
+        url('banner.jpg');
+      background-size: cover;
+      background-position: center;
       display: flex;
-      align-items: center;
-      min-height: clamp(340px, 58vh, 540px);
-      background:
-        url("banner.jpg") center / cover no-repeat,
-        radial-gradient(ellipse at 70% 30%, #16233d 0%, #0b1120 60%, #070b14 100%);
-      border-bottom: 1px solid var(--line);
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(to top, var(--bg) 0%, rgba(7, 11, 20, 0) 28%),
-        linear-gradient(90deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.62) 42%, rgba(7, 11, 20, 0) 85%);
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      line-height: 1.1;
+      margin-bottom: 10px;
     }
 
-    @media (max-width: 700px) {
-      .hero::before {
-        background:
-          linear-gradient(to top, var(--bg) 0%, rgba(7, 11, 20, 0) 28%),
-          linear-gradient(90deg, rgba(7, 11, 20, 0.88) 0%, rgba(7, 11, 20, 0.55) 100%);
-      }
-    }
-
-    .hero .wrap { position: relative; }
-
-    .hero-content {
-      max-width: 560px;
-      padding: 3rem 0;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: clamp(2.6rem, 8vw, 4.75rem);
-      line-height: 1.05;
-      letter-spacing: -0.01em;
+    .hero-title span {
+      color: var(--accent);
+      font-style: italic;
     }
 
     .hero p {
-      margin: 1rem 0 0;
-      font-size: clamp(1rem, 2.4vw, 1.2rem);
-      color: #c3cde3;
+      color: #c9d5f0;
+      font-size: 0.96rem;
+      margin-bottom: 20px;
     }
 
-    .hero .cta {
+    .hero-btn {
       display: inline-flex;
       align-items: center;
-      min-height: 46px;
-      margin-top: 1.75rem;
-      padding: 0 26px;
-      border-radius: 999px;
+      gap: 8px;
+      width: fit-content;
       background: var(--accent);
-      color: var(--on-accent);
+      color: #071020;
       font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 22px;
+      border-radius: 999px;
       text-decoration: none;
-      transition: background-color 0.2s ease;
     }
 
-    .hero .cta:hover { background: #9cc6ff; }
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
 
-    .collection { padding-top: 2rem; }
+    .section-head h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    /* ---------- Grid & kartu ---------- */
+    .section-head h2::before {
+      content: '✦';
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .count-badge {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-      gap: 12px;
-    }
-
-    @media (min-width: 700px) {
-      .grid {
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-        gap: 18px;
-      }
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 56px;
     }
 
     .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
       display: flex;
       flex-direction: column;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(124, 179, 255, 0.45);
+    }
+
+    .folder-card {
+      cursor: pointer;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: var(--surface-2);
       overflow: hidden;
       cursor: pointer;
-      transition: border-color 0.2s ease;
     }
 
-    .card:hover { border-color: var(--line-strong); }
-
-    .media {
-      position: relative;
-      display: block;
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      padding: 0;
-      border: 0;
-      background: #0a101d;
-      overflow: hidden;
-      cursor: inherit;
-    }
-
-    .media img {
-      display: block;
+    .thumb-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.4s ease;
+      display: block;
     }
 
-    .card:hover .media img { transform: scale(1.04); }
-
-    .media.is-missing img { visibility: hidden; }
-
-    .media.is-missing::after {
-      content: "Gambar tidak ditemukan";
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 1rem;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .badge-hd {
+    .badge {
       position: absolute;
       top: 10px;
-      left: 10px;
-      padding: 2px 8px;
-      border: 1px solid rgba(124, 179, 255, 0.45);
-      border-radius: 6px;
-      background: rgba(7, 11, 20, 0.72);
-      color: var(--accent);
+      right: 10px;
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
       font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      line-height: 1.5;
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
     .play-badge {
       position: absolute;
-      right: 10px;
-      bottom: 10px;
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(7, 11, 20, 0.78);
-      border: 1px solid rgba(232, 238, 251, 0.35);
-    }
-
-    .play-badge svg { width: 12px; height: 12px; margin-left: 2px; fill: var(--text); }
-
-    .card-body { padding: 12px 12px 14px; }
-
-    .card-title {
-      margin: 0;
-      font-size: 0.95rem;
-      font-weight: 600;
-      line-height: 1.35;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .card-cat {
-      margin: 2px 0 12px;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
-    .btn-dl {
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      width: 100%;
-      min-height: 40px;
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 500;
-      text-decoration: none;
-      transition: border-color 0.2s ease, color 0.2s ease;
+      background: rgba(7, 11, 20, 0.28);
     }
 
-    .btn-dl:hover { border-color: var(--accent); color: var(--accent); }
-
-    .btn-dl svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .play-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
     }
 
-    .empty {
-      margin: 3rem 0;
-      text-align: center;
+    .card-body {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-meta {
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
-    .empty[hidden] { display: none; }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
 
-    /* ---------- Lightbox ---------- */
+    .dl-btn:hover {
+      background: var(--accent);
+      color: #071020;
+      border-color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .socials a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.84rem;
+    }
+
+    .socials a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
       z-index: 100;
-      display: grid;
-      grid-template-rows: 1fr auto;
-      background: rgba(4, 7, 13, 0.96);
+      background: rgba(5, 8, 15, 0.95);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
 
     .lightbox[hidden] { display: none; }
-    .lightbox:not([hidden]) { animation: lb-in 0.18s ease; }
 
-    @keyframes lb-in { from { opacity: 0; } to { opacity: 1; } }
-
-    body.lb-open { overflow: hidden; }
-
-    .lb-stage {
-      display: grid;
-      place-items: center;
-      min-height: 0;
-      padding: 60px 72px 8px;
-    }
-
-    .lb-stage img,
-    .lb-stage video {
-      max-width: 100%;
-      max-height: 100%;
+    .lb-media {
+      max-width: 92vw;
+      max-height: 74vh;
+      border-radius: 12px;
       object-fit: contain;
-      border-radius: 6px;
     }
 
     .lb-bar {
+      margin-top: 14px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
-      padding: 12px 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
     }
 
-    .lb-info strong { display: block; font-weight: 600; }
-    .lb-info span { color: var(--muted); font-size: 0.88rem; }
+    .lb-nav {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1rem;
+    }
 
-    .lb-download {
+    .lb-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-dl {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 22px;
-      border-radius: 999px;
+      gap: 6px;
       background: var(--accent);
-      color: var(--on-accent);
+      color: #071020;
       font-weight: 600;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: 999px;
       text-decoration: none;
     }
 
-    .lb-download:hover { background: #9cc6ff; }
-
-    .lb-download svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .lb-btn {
+    .lb-close {
       position: absolute;
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      border: 1px solid var(--line-strong);
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: rgba(14, 20, 34, 0.88);
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
+      font-size: 1.4rem;
       cursor: pointer;
     }
 
-    .lb-btn[hidden] { display: none; }
-    .lb-btn:hover { border-color: var(--accent); }
-
-    .lb-btn svg {
-      width: 20px;
-      height: 20px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .lb-close { top: 10px; right: 10px; }
-    .lb-prev { left: 10px; top: calc(50% - 40px); }
-    .lb-next { right: 10px; top: calc(50% - 40px); }
-
     @media (max-width: 600px) {
-      .lb-stage { padding: 60px 8px 8px; }
-      .lb-prev, .lb-next { width: 40px; height: 40px; background: rgba(14, 20, 34, 0.7); }
-      .lb-download { width: 100%; justify-content: center; }
-    }
-
-    /* ---------- Footer ---------- */
-    .site-footer {
-      margin-top: clamp(3.5rem, 9vw, 6rem);
-      padding: 2.25rem 0 2.75rem;
-      border-top: 1px solid var(--line);
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.25rem;
-    }
-
-    .social {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .social a {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 44px;
-      padding: 0 20px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      color: var(--text);
-      font-weight: 500;
-      text-decoration: none;
-      transition: border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .social a:hover { border-color: var(--accent); color: var(--accent); }
-    .social svg { width: 18px; height: 18px; flex: none; }
-
-    .copyright { margin: 0; color: var(--muted); font-size: 0.88rem; }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .lightbox:not([hidden]) { animation: none; }
-      .media img, .card, .btn-dl, .social a, .hero .cta { transition: none; }
-      .card:hover .media img { transform: none; }
+      .hero { padding: 30px 20px; min-height: 220px; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .card-body { padding: 10px; }
+      .dl-btn { width: 32px; height: 32px; }
     }
   </style>
 </head>
 <body>
-
-  <nav class="navbar" aria-label="Navigasi utama">
-    <div class="wrap navbar-inner">
-      <a class="logo" href="#top">Viren Gallery</a>
-    </div>
-  </nav>
-
-  <header class="hero" id="top">
-    <div class="wrap">
-      <div class="hero-content">
-        <h1>Viren Gallery</h1>
-        <p>Discover. Enjoy. Download.</p>
-        <a class="cta" href="#galeri">Lihat Koleksi</a>
-      </div>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand" id="homeLink">✦ Viren <span>Gallery</span></a>
     </div>
   </header>
 
-  <main class="wrap collection" id="galeri">
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>Belum ada item di galeri.</p>
+  <main class="container">
+    <section class="hero" id="heroSection">
+      <h1 class="hero-title">Viren<br><span>Gallery</span></h1>
+      <p>Discover. Enjoy. Download.</p>
+      <a href="#galeri" class="hero-btn">Lihat Folder →</a>
+    </section>
+
+    <div class="section-head" id="galeri">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="back-btn" id="backBtn" hidden>← Kembali</button>
+        <h2 id="sectionTitle">Album</h2>
+      </div>
+      <span class="count-badge" id="countBadge">0 folder</span>
+    </div>
+
+    <section class="grid" id="grid"></section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <ul class="social">
-        <li>
-          <!-- GANTI username Instagram di bawah -->
-          <a href="https://www.instagram.com/username" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-              <circle cx="12" cy="12" r="4"></circle>
-              <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"></circle>
-            </svg>
-            Instagram
-          </a>
-        </li>
-        <li>
-          <!-- GANTI username TikTok di bawah -->
-          <a href="https://www.tiktok.com/@username" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1 0-5.18c.27 0 .53.04.77.11V9.67a5.7 5.7 0 0 0-.77-.05 5.68 5.68 0 1 0 5.68 5.68V9.13a7.35 7.35 0 0 0 4.3 1.38V7.43a4.3 4.3 0 0 1-3.28-1.61z"></path>
-            </svg>
-            TikTok
-          </a>
-        </li>
-      </ul>
-      <p class="copyright">&copy; 2026 Viren Gallery</p>
+  <footer>
+    <div class="container">
+      <div class="socials">
+        <!-- Ganti username IG dan TikTok kamu di bawah ini -->
+        <a href="https://instagram.com/username" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://tiktok.com/@username" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+      <p>&copy; 2026 Viren Gallery</p>
     </div>
   </footer>
 
   <!-- Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Tampilan diperbesar" hidden>
-    <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="Tutup">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-    </button>
-    <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Sebelumnya">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
-    </button>
-    <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Berikutnya">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
-    </button>
-    <div class="lb-stage" id="lb-stage"></div>
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" id="lbClose" aria-label="Tutup">&times;</button>
+    <div id="lbMediaWrap"></div>
     <div class="lb-bar">
-      <div class="lb-info" aria-live="polite">
-        <strong id="lb-title"></strong>
-        <span id="lb-cat"></span>
-      </div>
-      <a class="lb-download" id="lb-download" href="#" download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>
-        Download
-      </a>
-    </div>
-  </div>
-
-  <script>
-    /*
-      CARA MENAMBAH ITEM
-      Tambahkan satu objek baru ke array `items` di bawah ini.
-
-      Foto  : { type: 'photo', src: 'nama-file.png', title: 'Judul', category: 'Cosplay' }
-      Video : { type: 'video', src: 'nama-video.mp4', thumb: 'cover-video.jpg', title: 'Judul', category: 'Anime' }
-
-      - category = teks label yang tampil di kartu, misalnya Cosplay, Anime, Game
-      - Jika file ada di dalam folder, tulis path-nya, misalnya 'foto/nama-file.png'
-    */
-    const items = [
-      { type: 'photo', src: '1795315053440.png', title: 'Cosplay 1', category: 'Cosplay' },
-      { type: 'photo', src: '1795315048719.png', title: 'Cosplay 2', category: 'Cosplay' },
-      { type: 'photo', src: '1795315057689.png', title: 'Cosplay 3', category: 'Cosplay' }
-      // Contoh video (hapus tanda // dan tambahkan koma di item sebelumnya):
-      // { type: 'video', src: 'video-1.mp4', thumb: 'video-1-cover.jpg', title: 'Cosplay Video 1', category: 'Cosplay' }
-    ];
-
-    const gridEl = document.getElementById('grid');
-    const emptyEl = document.getElementById('empty');
-
-    const lightbox = document.getElementById('lightbox');
-    const stage = document.getElementById('lb-stage');
-    const lbTitle = document.getElementById('lb-title');
-    const lbCat = document.getElementById('lb-cat');
-    const lbDownload = document.getElementById('lb-download');
-    const btnClose = document.getElementById('lb-close');
-    const btnPrev = document.getElementById('lb-prev');
-    const btnNext = document.getElementById('lb-next');
-
-    const visible = items;
-    let current = 0;
-    let opener = null;
-
-    const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg>';
-    const ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>';
-
-    function fileName(src) {
-      return src.split('?')[0].split('/').pop();
-    }
-
-    // ----- Grid -----
-    function renderGrid() {
-      gridEl.innerHTML = '';
-      emptyEl.hidden = visible.length > 0;
-
-      visible.forEach((item, i) => {
-        const card = document.createElement('article');
-        card.className = 'card';
-        card.dataset.index = i;
-
-        const media = document.createElement('button');
-        media.type = 'button';
-        media.className = 'media';
-        media.setAttribute('aria-label', (item.type === 'video' ? 'Putar video: ' : 'Perbesar foto: ') + item.title);
-
-        const img = document.createElement('img');
-        img.src = item.type === 'video' ? (item.thumb || '') : item.src;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.addEventListener('error', () => media.classList.add('is-missing'));
-        media.appendChild(img);
-
-        const hd = document.createElement('span');
-        hd.className = 'badge-hd';
-        hd.textContent = 'HD';
-        media.appendChild(hd);
-
-        if (item.type === 'video') {
-          const play = document.createElement('span');
-          play.className = 'play-badge';
-          play.innerHTML = ICON_PLAY;
-          media.appendChild(play);
-        }
-
-        const body = document.createElement('div');
-        body.className = 'card-body';
-
-        const title = document.createElement('h3');
-        title.className = 'card-title';
-        title.textContent = item.title;
-
-        const cat = document.createElement('p');
-        cat.className = 'card-cat';
-        cat.textContent = item.category;
-
-        const dl = document.createElement('a');
-        dl.className = 'btn-dl';
-        dl.href = item.src;
-        dl.setAttribute('download', fileName(item.src));
-        dl.innerHTML = ICON_DL + 'Download';
-        dl.setAttribute('aria-label', 'Download ' + item.title);
-
-        body.append(title, cat, dl);
-        card.append(media, body);
-        gridEl.appendChild(card);
-      });
-    }
-
-    // Satu handler untuk semua kartu; tombol Download tetap berfungsi normal
-    gridEl.addEventListener('click', (e) => {
-      if (e.target.closest('.btn-dl')) return;
-      const card = e.target.closest('.card');
-      if (!card) return;
-      openLightbox(Number(card.dataset.index), card.querySelector('.media'));
-    });
-
-    // ----- Lightbox -----
-    function showItem() {
-      const item = visible[current];
-      stage.innerHTML = '';
-
-      let el;
-      if (item.type === 'video') {
-        el = document.createElement('video');
-        el.src = item.src;
-        el.controls = true;
-        el.autoplay = true;
-        el.playsInline = true;
-        if (item.thumb) el.poster = item.thumb;
-      } else {
-        el = document.createElement('img');
-        el.src = item.src;
-        el.alt = item.title;
-      }
-      stage.appendChild(el);
-
-      lbTitle.textContent = item.title;
-      lbCat.textContent = item.category + '  ·  ' + (current + 1) + ' / ' + visible.length;
-      lbDownload.href = item.src;
-      lbDownload.setAttribute('download', fileName(item.src));
-
-      const single = visible.length < 2;
-      btnPrev.hidden = single;
-      btnNext.hidden = single;
-    }
-
-    function openLightbox(index, trigger) {
-      current = index;
-      opener = trigger;
-      showItem();
-      lightbox.hidden = false;
-      document.body.classList.add('lb-open');
-      btnClose.focus();
-    }
-
-    function closeLightbox() {
-      lightbox.hidden = true;
-      stage.innerHTML = '';
-      document.body.classList.remove('lb-open');
-      if (opener && document.body.contains(opener)) opener.focus();
-    }
-
-    function step(dir) {
-      current = (current + dir + visible.length) % visible.length;
-      showItem();
-    }
-
-    btnClose.addEventListener('click', closeLightbox);
-    btnPrev.addEventListener('click', () => step(-1));
-    btnNext.addEventListener('click', () => step(1));
-
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox || e.target === stage) closeLightbox();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (lightbox.hidden) return;
-      if (e.key === 'Escape') {
-        closeLightbox();
-      } else if (e.key === 'ArrowLeft' && visible.length > 1) {
-        step(-1);
-      } else if (e.key === 'ArrowRight' && visible.length > 1) {
-        step(1);
-      } else if (e.key === 'Tab') {
-        const focusables = Array.from(
-          lightbox.querySelectorAll('button:not([hidden]), a[href], video[controls]')
-        );
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    });
-
-    // Geser jari di HP untuk pindah item
-    let touchX = null;
-    lightbox.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
-    lightbox.addEventListener('touchend', (e) => {
-      if (touchX === null) return;
-      const dx = e.changedTouches[0].clientX - touchX;
-      touchX = null;
-      if (Math.abs(dx) > 60 && visible.length > 1) step(dx < 0 ? 1 : -1);
-    }, { passive: true });
-
-    renderGrid();
-  </script>
-</body>
-</html>
+      <button class="lb-nav" id="lbPrev" aria-label="Sebelumnya">‹</button>
+      <span
