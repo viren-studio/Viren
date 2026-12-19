@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <style>
     @property --angle {
       syntax: '<angle>';
@@ -851,7 +852,7 @@
       <span class="source-tag" id="sourceTag"></span>
     </div>
 
-    <button class="download-all-btn" id="downloadAllBtn" type="button" hidden>↓ Download All</button>
+    <button class="download-all-btn" id="downloadAllBtn" type="button" hidden>↓ Download All (.ZIP)</button>
 
     <section class="grid" id="grid"></section>
   </main>
@@ -925,7 +926,8 @@
         back: '← Back',
         openFolder: 'Open Collection →',
         download: '↓ Download',
-        downloadAll: '↓ Download All',
+        downloadAll: '↓ Download All (.ZIP)',
+        packingZip: 'Packing ZIP',
         downloadingAll: 'Downloading',
         folderUnit: 'collection',
         foldersUnit: 'collections',
@@ -953,7 +955,8 @@
         back: '← Kembali',
         openFolder: 'Buka Koleksi →',
         download: '↓ Unduh',
-        downloadAll: '↓ Unduh Semua',
+        downloadAll: '↓ Unduh Semua (.ZIP)',
+        packingZip: 'Menyiapkan ZIP',
         downloadingAll: 'Mengunduh',
         folderUnit: 'koleksi',
         foldersUnit: 'koleksi',
@@ -1160,6 +1163,12 @@
       }
     }
 
+    function safeZipName(title) {
+      return (title || 'collection')
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .trim() + '.zip';
+    }
+
     async function downloadAllCollection() {
       if (currentFolderIndex === null || isDownloadingAll) return;
       const folder = folders[currentFolderIndex];
@@ -1167,11 +1176,63 @@
       isDownloadingAll = true;
       downloadAllBtn.disabled = true;
 
+      if (typeof JSZip === 'undefined') {
+        let okCount = 0;
+        for (let i = 0; i < folder.items.length; i++) {
+          const item = folder.items[i];
+          downloadAllBtn.textContent = `↓ ${t.downloadingAll} (${i + 1}/${folder.items.length})`;
+          try {
+            await downloadFile(item.src, item.src);
+            okCount++;
+          } catch (err) {
+            // lanjut ke file berikutnya
+          }
+          await new Promise((r) => setTimeout(r, 1100));
+        }
+        isDownloadingAll = false;
+        downloadAllBtn.disabled = false;
+        downloadAllBtn.textContent =
+          okCount < folder.items.length
+            ? `${t.downloadAll} (${okCount}/${folder.items.length})`
+            : t.downloadAll;
+        return;
+      }
+
+      const zip = new JSZip();
+      let addedCount = 0;
+
       for (let i = 0; i < folder.items.length; i++) {
         const item = folder.items[i];
-        downloadAllBtn.textContent = `↓ ${t.downloadingAll} (${i + 1}/${folder.items.length})`;
-        await downloadFile(item.src, item.src);
-        await new Promise((r) => setTimeout(r, 320));
+        downloadAllBtn.textContent = `↓ ${t.packingZip} (${i + 1}/${folder.items.length})`;
+        try {
+          const res = await fetch(mediaUrl(item.src));
+          if (!res.ok) throw new Error('fetch failed');
+          const blob = await res.blob();
+          const filename = item.src.split('/').pop() || `file-${i + 1}`;
+          zip.file(filename, blob);
+          addedCount++;
+        } catch (err) {
+          // skip file yang gagal di-fetch
+        }
+      }
+
+      if (addedCount > 0) {
+        downloadAllBtn.textContent = `↓ ${t.packingZip}...`;
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const zipUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = zipUrl;
+        a.download = safeZipName(folder.title);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(zipUrl), 2000);
+      } else {
+        for (let i = 0; i < folder.items.length; i++) {
+          const item = folder.items[i];
+          await downloadFile(item.src, item.src);
+          await new Promise((r) => setTimeout(r, 1100));
+        }
       }
 
       isDownloadingAll = false;
