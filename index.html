@@ -995,6 +995,7 @@
         videoLabel: 'Video',
         prev: '← Prev',
         next: 'Next →',
+        nameLabel: 'Name',
         sourceLabel: 'Source',
         noticeTitle: 'Notice',
         noticeMain: 'Viren Gallery does not claim ownership of these photos. All credits go to the original cosplayer and photographer. Please visit the original sources such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others.',
@@ -1024,6 +1025,7 @@
         videoLabel: 'Video',
         prev: '← Sebelumnya',
         next: 'Berikutnya →',
+        nameLabel: 'Nama',
         sourceLabel: 'Sumber',
         noticeTitle: 'Pemberitahuan',
         noticeMain: 'Viren Gallery tidak mengklaim kepemilikan atas foto-foto ini. Seluruh kredit diberikan kepada cosplayer dan fotografer aslinya. Silakan kunjungi sumber asli berupa Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan lainnya.',
@@ -1408,7 +1410,7 @@
       folders.forEach((folder, idx) => {
         const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
         const nameDisplay = folder.cosplayer
-          ? `Name: ${escapeHtml(folder.cosplayer)}`
+          ? `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`
           : `${folder.items.length} ${fileUnit}`;
         const sourceLine = folder.source
           ? `<div class="card-source">${t.sourceLabel}: ${escapeHtml(folder.source)}</div>`
@@ -1454,8 +1456,8 @@
       if (folder.cosplayer) {
         const safeUrl = safeExternalUrl(folder.cosplayerUrl);
         cosplayerTag.innerHTML = safeUrl
-          ? `Name: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
-          : `Name: ${escapeHtml(folder.cosplayer)}`;
+          ? `${t.nameLabel}: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
+          : `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`;
         cosplayerTag.hidden = false;
         hasMeta = true;
       } else {
