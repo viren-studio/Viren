@@ -113,9 +113,7 @@
     .navbar {
       padding: 1rem 0;
       border-bottom: 1px solid rgba(124, 179, 255, 0.14);
-      background: rgba(7, 11, 20, 0.96);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: #070b14;
       box-shadow: 0 2px 14px rgba(7, 11, 20, 0.55);
       position: fixed;
       top: 0;
@@ -199,9 +197,7 @@
       min-width: 158px;
       max-height: 70vh;
       overflow-y: auto;
-      background: rgba(14, 20, 34, 0.98);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: #0e1422;
       border: 1px solid rgba(124, 179, 255, 0.28);
       border-radius: 14px;
       padding: 0.35rem;
@@ -279,7 +275,7 @@
       height: 40px;
       border-radius: 50%;
       border: 1px solid rgba(199, 224, 255, 0.45);
-      background: rgba(7, 11, 20, 0.78);
+      background: rgba(7, 11, 20, 0.86);
       color: var(--accent-bright);
       display: grid;
       place-items: center;
@@ -619,7 +615,7 @@
     }
 
     .card {
-      background: rgba(14, 20, 34, 0.94);
+      background: #0e1422;
       border: 1px solid rgba(124, 179, 255, 0.14);
       border-radius: 14px;
       overflow: hidden;
@@ -659,7 +655,8 @@
       cursor: pointer;
     }
 
-    .thumb-wrap.loaded {
+    .thumb-wrap.loaded,
+    .thumb-wrap.error {
       background: #0a0f1c;
       animation: none;
     }
@@ -683,6 +680,33 @@
 
     .thumb-wrap img.loaded {
       opacity: 1;
+    }
+
+    .thumb-error-msg {
+      position: absolute;
+      inset: 0;
+      padding: 1.5rem 0.75rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .thumb-retry-btn {
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(124, 179, 255, 0.4);
+      background: rgba(124, 179, 255, 0.14);
+      color: var(--accent-bright);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .badge {
@@ -874,9 +898,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 13, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(4, 7, 13, 0.92);
       z-index: 200;
       display: flex;
       align-items: center;
@@ -887,7 +909,7 @@
 
     .modal-card {
       width: min(100%, 440px);
-      background: linear-gradient(180deg, rgba(18, 26, 44, 0.97) 0%, rgba(11, 16, 28, 0.99) 100%);
+      background: linear-gradient(180deg, #121a2c 0%, #0b101c 100%);
       border: 1px solid rgba(124, 179, 255, 0.28);
       border-radius: 22px;
       padding: 1.85rem 1.5rem 1.5rem;
@@ -1040,6 +1062,151 @@
       color: var(--accent);
     }
 
+    .gacha-stage {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      border-radius: 16px;
+      background: rgba(7, 11, 20, 0.82);
+      border: 1px solid rgba(124, 179, 255, 0.28);
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .gacha-stage::before,
+    .gacha-stage::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gacha-stage::before {
+      left: 0;
+      background: linear-gradient(90deg, rgba(7, 11, 20, 0.96), transparent);
+    }
+
+    .gacha-stage::after {
+      right: 0;
+      background: linear-gradient(-90deg, rgba(7, 11, 20, 0.96), transparent);
+    }
+
+    .gacha-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent), var(--accent-bright));
+      box-shadow: 0 0 12px rgba(124, 179, 255, 0.9);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .gacha-pointer::before,
+    .gacha-pointer::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+    }
+
+    .gacha-pointer::before {
+      top: 0;
+      border-top: 7px solid var(--accent-bright);
+    }
+
+    .gacha-pointer::after {
+      bottom: 0;
+      border-bottom: 7px solid var(--accent-bright);
+    }
+
+    .gacha-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 100%;
+      padding: 0 12px;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .gacha-slot {
+      flex: 0 0 112px;
+      height: 128px;
+      border-radius: 12px;
+      background: rgba(14, 20, 34, 0.95);
+      border: 1px solid rgba(124, 179, 255, 0.22);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gacha-slot.winner {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 18px rgba(124, 179, 255, 0.55);
+      transform: scale(1.04);
+    }
+
+    .gacha-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gacha-slot-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0.28rem 0.4rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: linear-gradient(180deg, transparent, rgba(7, 11, 20, 0.92));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      z-index: 2;
+    }
+
+    .gacha-result {
+      min-height: 2.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+    }
+
+    .gacha-result-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .gacha-result-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .gacha-actions {
+      display: flex;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
     .modal-btn {
       margin-top: 0.35rem;
       width: 100%;
@@ -1056,19 +1223,31 @@
       transition: transform 0.18s, opacity 0.18s;
     }
 
-    .modal-btn:hover {
+    .modal-btn:hover:not(:disabled) {
       opacity: 0.94;
       transform: translateY(-1px);
     }
 
-    .modal-btn:active {
+    .modal-btn:active:not(:disabled) {
       transform: translateY(0);
+    }
+
+    .modal-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .modal-btn.secondary {
+      background: rgba(124, 179, 255, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(124, 179, 255, 0.36);
+      box-shadow: none;
     }
 
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 13, 0.985);
+      background: #04070d;
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -1101,6 +1280,8 @@
       align-items: center;
       justify-content: center;
       touch-action: pan-y;
+      overflow: hidden;
+      border-radius: 12px;
     }
 
     .lb-media-wrap img,
@@ -1174,13 +1355,6 @@
       text-shadow: none !important;
       box-shadow: none !important;
       filter: none !important;
-    }
-
-    body.reduce-effects .navbar,
-    body.reduce-effects .modal-backdrop,
-    body.reduce-effects .lang-menu {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
     }
 
     body.reduce-effects .navbar {
@@ -1358,7 +1532,7 @@
         <label class="setting-row" for="reduceEffectsToggle">
           <span class="setting-info">
             <span class="setting-label" id="reduceEffectsLabel">Reduce Effects</span>
-            <span class="setting-desc" id="reduceEffectsDesc">Disable neon glow, particles, blur, and banner animation for smoother performance.</span>
+            <span class="setting-desc" id="reduceEffectsDesc">Disable neon glow, particles, and banner animation for smoother performance.</span>
           </span>
           <span class="toggle-switch">
             <input type="checkbox" id="reduceEffectsToggle" />
@@ -1370,7 +1544,7 @@
     </div>
   </div>
 
-  <!-- Modal Shiny -->
+  <!-- Modal Shiny (Horizontal Slot Reel Gacha) -->
   <div class="modal-backdrop" id="shinyModal" hidden role="dialog" aria-modal="true" aria-labelledby="shinyModalTitle">
     <div class="modal-card">
       <div class="modal-icon" aria-hidden="true">
@@ -1380,12 +1554,24 @@
           <path d="M17.5 4.5h3"></path>
         </svg>
       </div>
-      <h3 class="modal-title" id="shinyModalTitle">Shiny</h3>
-      <div class="modal-body">
-        <p id="shinyModalText">Special interactive features will appear here.</p>
-        <span class="shiny-pill" id="shinyStatus">Coming Soon</span>
+      <h3 class="modal-title" id="shinyModalTitle">Shiny Slot Reel</h3>
+      <span class="shiny-pill" id="shinyStatus">Ready</span>
+
+      <div class="gacha-stage" aria-live="off">
+        <div class="gacha-pointer" aria-hidden="true"></div>
+        <div class="gacha-track" id="gachaTrack"></div>
       </div>
-      <button class="modal-btn" id="shinyCloseBtn" type="button">Close</button>
+
+      <div class="gacha-result" id="gachaResult">
+        <div class="gacha-result-title" id="gachaResultTitle">Press Spin to roll a collection.</div>
+        <div class="gacha-result-sub" id="gachaResultSub"></div>
+      </div>
+
+      <div class="gacha-actions">
+        <button class="modal-btn" id="gachaSpinBtn" type="button">Spin</button>
+        <button class="modal-btn secondary" id="gachaOpenBtn" type="button" disabled>Open Collection →</button>
+      </div>
+      <button class="modal-btn secondary" id="shinyCloseBtn" type="button">Close</button>
     </div>
   </div>
 
@@ -1424,6 +1610,8 @@
         next: 'Next →',
         nameLabel: 'Name',
         sourceLabel: 'Source',
+        imageFailed: 'Image failed to load',
+        retry: 'Retry',
         noticeTitle: 'Notice',
         noticeMain: '<p>Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and other platforms.</p><p style="margin-top: 0.7rem;">Copyright for each content remains owned by its original owner.</p>',
         noticeContact: 'If you are the content owner and wish to request removal or submit an objection, please contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -1431,11 +1619,15 @@
         noticeBtn: 'Understood',
         settingsTitle: 'Settings',
         reduceEffectsLabel: 'Reduce Effects',
-        reduceEffectsDesc: 'Disable neon glow, particles, blur, and banner animation for smoother performance.',
+        reduceEffectsDesc: 'Disable neon glow, particles, and banner animation for smoother performance.',
         settingsClose: 'Close',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: 'Special interactive features will appear here.',
-        shinyStatus: 'Coming Soon',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'Ready',
+        shinyStatusSpinning: 'Spinning...',
+        shinyStatusResult: 'Picked',
+        gachaPrompt: 'Press Spin to roll a collection.',
+        gachaSpin: 'Spin',
+        gachaOpen: 'Open Collection →',
         shinyClose: 'Close'
       },
       zh: {
@@ -1460,6 +1652,8 @@
         next: '下一张 →',
         nameLabel: '名称',
         sourceLabel: '来源',
+        imageFailed: '图片加载失败',
+        retry: '重试',
         noticeTitle: '声明',
         noticeMain: '<p>本网站内容仅供欣赏与信息分享，来源包括抖音、微博、小红书、Instagram、TikTok、X 等平台。</p><p style="margin-top: 0.7rem;">每项内容的版权仍归原作者所有。</p>',
         noticeContact: '如您是内容版权所有者并希望删除或提出异议，请通过 TikTok 联系我们 <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -1467,11 +1661,15 @@
         noticeBtn: '我已了解',
         settingsTitle: '设置',
         reduceEffectsLabel: '减少特效',
-        reduceEffectsDesc: '关闭霓虹光晕、粒子、模糊和横幅动画，以获得更流畅的体验。',
+        reduceEffectsDesc: '关闭霓虹光晕、粒子和横幅动画，以获得更流畅的体验。',
         settingsClose: '关闭',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: '特别互动功能将在这里上线。',
-        shinyStatus: '即将推出',
+        shinyModalTitle: 'Shiny 横向抽奖机',
+        shinyStatusReady: '准备就绪',
+        shinyStatusSpinning: '转动中...',
+        shinyStatusResult: '已抽中',
+        gachaPrompt: '点击开始抽取随机合集。',
+        gachaSpin: '开始抽取',
+        gachaOpen: '打开合集 →',
         shinyClose: '关闭'
       },
       ja: {
@@ -1496,6 +1694,8 @@
         next: '次へ →',
         nameLabel: '名前',
         sourceLabel: '出典',
+        imageFailed: '画像を読み込めませんでした',
+        retry: '再試行',
         noticeTitle: 'お知らせ',
         noticeMain: '<p>当サイトのコンテンツは鑑賞および情報共有を目的として掲載されており、Douyin、Weibo、Xiaohongshu、Instagram、TikTok、X などの各プラットフォームを情報源としています。</p><p style="margin-top: 0.7rem;">各コンテンツの著作権は元の権利者に帰属します。</p>',
         noticeContact: '権利者様で削除や異議申し立てをご希望の場合は、TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a> までご連絡ください。',
@@ -1503,11 +1703,15 @@
         noticeBtn: '了解しました',
         settingsTitle: '設定',
         reduceEffectsLabel: 'エフェクトを減らす',
-        reduceEffectsDesc: '動作を軽くするため、ネオン発光・パーティクル・ぼかし・バナーアニメーションを無効にします。',
+        reduceEffectsDesc: '動作を軽くするため、ネオン発光・パーティクル・バナーアニメーションを無効にします。',
         settingsClose: '閉じる',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: '特別なインタラクティブ機能がここに表示されます。',
-        shinyStatus: '近日公開',
+        shinyModalTitle: 'Shiny スロットリール',
+        shinyStatusReady: '待機中',
+        shinyStatusSpinning: '回転中...',
+        shinyStatusResult: '当選',
+        gachaPrompt: 'スピンを押してランダムに抽選。',
+        gachaSpin: 'スピン',
+        gachaOpen: 'コレクションを開く →',
         shinyClose: '閉じる'
       },
       ko: {
@@ -1532,6 +1736,8 @@
         next: '다음 →',
         nameLabel: '이름',
         sourceLabel: '출처',
+        imageFailed: '이미지를 불러올 수 없습니다',
+        retry: '다시 시도',
         noticeTitle: '안내',
         noticeMain: '<p>본 콘텐츠는 감상 및 정보 공유 목적으로 게시되며 Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X 등 다양한 플랫폼에서 출처를 얻었습니다.</p><p style="margin-top: 0.7rem;">각 콘텐츠의 저작권은 원저작자에게 있습니다.</p>',
         noticeContact: '저작권자로서 삭제 요청이나 이의 제기를 원하시면 TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a> 로 문의해 주세요.',
@@ -1539,11 +1745,15 @@
         noticeBtn: '확인',
         settingsTitle: '설정',
         reduceEffectsLabel: '효과 줄이기',
-        reduceEffectsDesc: '더 부드러운 성능을 위해 네온 빛, 파티클, 블러, 배너 애니메이션을 끕니다.',
+        reduceEffectsDesc: '더 부드러운 성능을 위해 네온 빛, 파티클, 배너 애니메이션을 끕니다.',
         settingsClose: '닫기',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: '특별한 인터랙티브 기능이 여기에 표시됩니다.',
-        shinyStatus: '출시 예정',
+        shinyModalTitle: 'Shiny 슬롯 릴',
+        shinyStatusReady: '대기 중',
+        shinyStatusSpinning: '회전 중...',
+        shinyStatusResult: '당첨',
+        gachaPrompt: '스핀을 눌러 컬렉션을 뽑아보세요.',
+        gachaSpin: '스핀',
+        gachaOpen: '컬렉션 열기 →',
         shinyClose: '닫기'
       },
       id: {
@@ -1568,6 +1778,8 @@
         next: 'Berikutnya →',
         nameLabel: 'Nama',
         sourceLabel: 'Sumber',
+        imageFailed: 'Gambar gagal dimuat',
+        retry: 'Coba lagi',
         noticeTitle: 'Pemberitahuan',
         noticeMain: '<p>Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya.</p><p style="margin-top: 0.7rem;">Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya.</p>',
         noticeContact: 'Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -1575,11 +1787,15 @@
         noticeBtn: 'Mengerti',
         settingsTitle: 'Pengaturan',
         reduceEffectsLabel: 'Kurangi Efek',
-        reduceEffectsDesc: 'Matikan neon, partikel, blur, dan animasi banner agar lebih ringan dan tidak lag.',
+        reduceEffectsDesc: 'Matikan neon, partikel, dan animasi banner agar lebih ringan dan tidak lag.',
         settingsClose: 'Tutup',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: 'Fitur spesial akan muncul di sini.',
-        shinyStatus: 'Segera',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'Siap',
+        shinyStatusSpinning: 'Memutar...',
+        shinyStatusResult: 'Terpilih',
+        gachaPrompt: 'Tekan Spin untuk mengacak koleksi.',
+        gachaSpin: 'Spin',
+        gachaOpen: 'Buka Koleksi →',
         shinyClose: 'Tutup'
       },
       vi: {
@@ -1604,6 +1820,8 @@
         next: 'Tiếp →',
         nameLabel: 'Tên',
         sourceLabel: 'Nguồn',
+        imageFailed: 'Không thể tải ảnh',
+        retry: 'Thử lại',
         noticeTitle: 'Thông báo',
         noticeMain: '<p>Nội dung được hiển thị nhằm mục đích thưởng thức và thông tin, lấy nguồn từ các nền tảng như Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X và các nền tảng khác.</p><p style="margin-top: 0.7rem;">Bản quyền của từng nội dung vẫn thuộc về chủ sở hữu ban đầu.</p>',
         noticeContact: 'Nếu bạn là chủ sở hữu nội dung và muốn yêu cầu gỡ bỏ hoặc phản đối, vui lòng liên hệ qua TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -1611,11 +1829,15 @@
         noticeBtn: 'Đã hiểu',
         settingsTitle: 'Cài đặt',
         reduceEffectsLabel: 'Giảm hiệu ứng',
-        reduceEffectsDesc: 'Tắt ánh sáng neon, hạt, làm mờ và hoạt ảnh banner để chạy mượt hơn.',
+        reduceEffectsDesc: 'Tắt ánh sáng neon, hạt và hoạt ảnh banner để chạy mượt hơn.',
         settingsClose: 'Đóng',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: 'Các tính năng tương tác đặc biệt sẽ xuất hiện tại đây.',
-        shinyStatus: 'Sắp ra mắt',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'Sẵn sàng',
+        shinyStatusSpinning: 'Đang quay...',
+        shinyStatusResult: 'Đã chọn',
+        gachaPrompt: 'Nhấn Spin để quay ngẫu nhiên bộ sưu tập.',
+        gachaSpin: 'Spin',
+        gachaOpen: 'Mở Bộ Sưu Tập →',
         shinyClose: 'Đóng'
       },
       th: {
@@ -1640,6 +1862,8 @@
         next: 'ถัดไป →',
         nameLabel: 'ชื่อ',
         sourceLabel: 'แหล่งที่มา',
+        imageFailed: 'โหลดรูปภาพไม่สำเร็จ',
+        retry: 'ลองใหม่',
         noticeTitle: 'ประกาศ',
         noticeMain: '<p>เนื้อหาแสดงเพื่อความชื่นชมและให้ข้อมูล โดยมีแหล่งที่มาจากแพลตฟอร์มต่าง ๆ เช่น Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X และแพลตฟอร์มอื่น ๆ</p><p style="margin-top: 0.7rem;">ลิขสิทธิ์ของเนื้อหาแต่ละรายการยังคงเป็นของเจ้าของเดิม</p>',
         noticeContact: 'หากคุณเป็นเจ้าของเนื้อหาและต้องการขอลบหรือแจ้งคัดค้าน โปรดติดต่อเราผ่าน TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
@@ -1647,11 +1871,15 @@
         noticeBtn: 'เข้าใจแล้ว',
         settingsTitle: 'การตั้งค่า',
         reduceEffectsLabel: 'ลดเอฟเฟกต์',
-        reduceEffectsDesc: 'ปิดแสงนีออน อนุภาค เบลอ และแอนิเมชันแบนเนอร์เพื่อให้ทำงานลื่นขึ้น',
+        reduceEffectsDesc: 'ปิดแสงนีออน อนุภาค และแอนิเมชันแบนเนอร์เพื่อให้ทำงานลื่นขึ้น',
         settingsClose: 'ปิด',
-        shinyModalTitle: 'Shiny',
-        shinyModalText: 'ฟีเจอร์พิเศษจะปรากฏที่นี่เร็ว ๆ นี้',
-        shinyStatus: 'เร็ว ๆ นี้',
+        shinyModalTitle: 'Shiny Slot Reel',
+        shinyStatusReady: 'พร้อม',
+        shinyStatusSpinning: 'กำลังหมุน...',
+        shinyStatusResult: 'สุ่มได้',
+        gachaPrompt: 'กด Spin เพื่อสุ่มคอลเลกชัน',
+        gachaSpin: 'Spin',
+        gachaOpen: 'เปิดคอลเลกชัน →',
         shinyClose: 'ปิด'
       }
     };
@@ -1669,45 +1897,82 @@
         <circle cx="12" cy="13" r="4"></circle>
       </svg>`;
 
-    const folders = [
-  {
-    "title": "usadango27 Cosplay Remielle Dan - Zenless Zone Zero",
-    "cosplayer": "usadango27",
-    "cosplayerUrl": "https://x.com/usadango27?s=20",
-    "source": "X",
-    "cover": "usadango27 - Remielle Dan 01.jpeg",
-    "items": [
-      { "type": "photo", "src": "usadango27 - Remielle Dan 01.jpeg", "title": "1" },
-      { "type": "photo", "src": "usadango27 - Remielle Dan 02.jpeg", "title": "2" },
-      { "type": "photo", "src": "usadango27 - Remielle Dan 03.jpeg", "title": "3" },
-      { "type": "photo", "src": "usadango27 - Remielle Dan 04.jpeg", "title": "4" }
-    ]
-     }
-     {
-        title: '咪酱今天早睡了吗 Cosplay Robin - Honkai Star Rail',
-        cosplayer: '咪酱今天早睡了吗',
-        cosplayerUrl: 'https://xhslink.com/o/2FuL6gQDCkd',
-        source: 'Xiaohongshu',
-        cover: '咪酱今天早睡了吗 - Robin 01.png',
+    let folders = [
+      {
+        title: 'usadango27 Cosplay Remielle Dan - Zenless Zone Zero',
+        cosplayer: 'usadango27',
+        cosplayerUrl: 'https://x.com/usadango27?s=20',
+        source: 'X',
+        cover: 'usadango27 - Remielle Dan 01.png',
         items: [
-          { type: 'photo', src: '咪酱今天早睡了吗 - Robin 01.png', title: '1' },
-          { type: 'photo', src: '咪酱今天早睡了吗 - Robin 02.png', title: '2' },
-          { type: 'photo', src: '咪酱今天早睡了吗 - Robin 03.png', title: '3' }
+          { type: 'photo', src: 'usadango27 - Remielle Dan 01.png', title: '1' },
+          { type: 'photo', src: 'usadango27 - Remielle Dan 02.png', title: '2' },
+          { type: 'photo', src: 'usadango27 - Remielle Dan 03.png', title: '3' },
+          { type: 'photo', src: 'usadango27 - Remielle Dan 04.png', title: '4' }
         ]
       },
       {
-        title: '一筒 Cosplay Hsin - Wuthering Waves',
-        cosplayer: '一筒',
-        cosplayerUrl: 'https://xhslink.com/o/fZAKAYfaeT',
+        title: 'NEKO不是小小鹿 Cosplay Remielle - Zenless Zone Zero',
+        cosplayer: 'NEKO不是小小鹿',
+        cosplayerUrl: 'https://xhslink.com/o/96L4ys9LSIL',
         source: 'Xiaohongshu',
-        cover: '一筒 - Hsin 01.png',
+        cover: 'NEKO不是小小鹿 - Remielle 01.png',
         items: [
-          { type: 'photo', src: '一筒 - Hsin 01.png', title: '1' },
-          { type: 'photo', src: '一筒 - Hsin 02.png', title: '2' },
-          { type: 'photo', src: '一筒 - Hsin 03.png', title: '3' },
-          { type: 'photo', src: '一筒 - Hsin 04.png', title: '4' },
-          { type: 'photo', src: '一筒 - Hsin 05.png', title: '5' },
-          { type: 'photo', src: '一筒 - Hsin 06.png', title: '6' }
+          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 01.png', title: '1' },
+          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 02.png', title: '2' },
+          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 03.png', title: '3' },
+          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 04.png', title: '4' },
+          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 05.png', title: '5' }
+        ]
+      },
+      {
+        title: '牙牙 Cosplay Rem - Re:Zero − Starting Life in Another World',
+        cosplayer: '牙牙',
+        cosplayerUrl: 'https://xhslink.com/o/9Vu5EFjJyY8',
+        source: 'Xiaohongshu',
+        cover: '牙牙 Rem 1.png',
+        items: [
+          { type: 'photo', src: '牙牙 Rem 1.png', title: '1' },
+          { type: 'photo', src: '牙牙 Rem 2.png', title: '2' },
+          { type: 'photo', src: '牙牙 Rem 3.png', title: '3' },
+          { type: 'photo', src: '牙牙 Rem 4.png', title: '4' }
+        ]
+      },
+      {
+        title: '千千结 Cosplay Evanescia - Honkai Star Rail',
+        cosplayer: '千千结',
+        cosplayerUrl: 'https://xhslink.com/o/4jwL7a5I3KC',
+        source: 'Xiaohongshu',
+        cover: '1797667280894.png',
+        items: [
+          { type: 'photo', src: '1797667280894.png', title: '1' },
+          { type: 'photo', src: '1797667284104.png', title: '2' },
+          { type: 'photo', src: '1797667287484.png', title: '3' }
+        ]
+      },
+      {
+        title: 'FragileDaisy Cosplay Grea - Manaria Friends',
+        cosplayer: 'FragileDaisy',
+        cosplayerUrl: 'https://xhslink.com/o/9xe4sIEFwFV',
+        source: 'Xiaohongshu',
+        cover: '1795315053440.png',
+        items: [
+          { type: 'photo', src: '1795315053440.png', title: '1' },
+          { type: 'photo', src: '1795315048719.png', title: '2' },
+          { type: 'photo', src: '1795315057689.png', title: '3' }
+        ]
+      },
+      {
+        title: '小野寺Z鱼 Cosplay Sandrone - Genshin Impact',
+        cosplayer: '小野寺Z鱼',
+        cosplayerUrl: 'https://xhslink.com/o/AAERNSxYaCU',
+        source: 'Xiaohongshu',
+        cover: '小野寺Z鱼 - Sandrone 01.png',
+        items: [
+          { type: 'photo', src: '小野寺Z鱼 - Sandrone 01.png', title: '1' },
+          { type: 'photo', src: '小野寺Z鱼 - Sandrone 02.png', title: '2' },
+          { type: 'photo', src: '小野寺Z鱼 - Sandrone 03.png', title: '3' },
+          { type: 'photo', src: '小野寺Z鱼 - Sandrone 04.png', title: '4' }
         ]
       },
       {
@@ -1744,67 +2009,30 @@
         ]
       },
       {
-        title: '小野寺Z鱼 Cosplay Sandrone - Genshin Impact',
-        cosplayer: '小野寺Z鱼',
-        cosplayerUrl: 'https://xhslink.com/o/AAERNSxYaCU',
+        title: '一筒 Cosplay Hsin - Wuthering Waves',
+        cosplayer: '一筒',
+        cosplayerUrl: 'https://xhslink.com/o/fZAKAYfaeT',
         source: 'Xiaohongshu',
-        cover: '小野寺Z鱼 - Sandrone 01.png',
+        cover: '一筒 - Hsin 01.png',
         items: [
-          { type: 'photo', src: '小野寺Z鱼 - Sandrone 01.png', title: '1' },
-          { type: 'photo', src: '小野寺Z鱼 - Sandrone 02.png', title: '2' },
-          { type: 'photo', src: '小野寺Z鱼 - Sandrone 03.png', title: '3' },
-          { type: 'photo', src: '小野寺Z鱼 - Sandrone 04.png', title: '4' }
+          { type: 'photo', src: '一筒 - Hsin 01.png', title: '1' },
+          { type: 'photo', src: '一筒 - Hsin 02.png', title: '2' },
+          { type: 'photo', src: '一筒 - Hsin 03.png', title: '3' },
+          { type: 'photo', src: '一筒 - Hsin 04.png', title: '4' },
+          { type: 'photo', src: '一筒 - Hsin 05.png', title: '5' },
+          { type: 'photo', src: '一筒 - Hsin 06.png', title: '6' }
         ]
       },
       {
-        title: 'FragileDaisy Cosplay Grea - Manaria Friends',
-        cosplayer: 'FragileDaisy',
-        cosplayerUrl: 'https://xhslink.com/o/9xe4sIEFwFV',
+        title: '咪酱今天早睡了吗 Cosplay Robin - Honkai Star Rail',
+        cosplayer: '咪酱今天早睡了吗',
+        cosplayerUrl: 'https://xhslink.com/o/2FuL6gQDCkd',
         source: 'Xiaohongshu',
-        cover: '1795315053440.png',
+        cover: '咪酱今天早睡了吗 - Robin 01.png',
         items: [
-          { type: 'photo', src: '1795315053440.png', title: '1' },
-          { type: 'photo', src: '1795315048719.png', title: '2' },
-          { type: 'photo', src: '1795315057689.png', title: '3' }
-        ]
-      },
-      {
-        title: '千千结 Cosplay Evanescia - Honkai Star Rail',
-        cosplayer: '千千结',
-        cosplayerUrl: 'https://xhslink.com/o/4jwL7a5I3KC',
-        source: 'Xiaohongshu',
-        cover: '1797667280894.png',
-        items: [
-          { type: 'photo', src: '1797667280894.png', title: '1' },
-          { type: 'photo', src: '1797667284104.png', title: '2' },
-          { type: 'photo', src: '1797667287484.png', title: '3' }
-        ]
-      },
-      {
-        title: '牙牙 Cosplay Rem - Re:Zero − Starting Life in Another World',
-        cosplayer: '牙牙',
-        cosplayerUrl: 'https://xhslink.com/o/9Vu5EFjJyY8',
-        source: 'Xiaohongshu',
-        cover: '牙牙 Rem 1.png',
-        items: [
-          { type: 'photo', src: '牙牙 Rem 1.png', title: '1' },
-          { type: 'photo', src: '牙牙 Rem 2.png', title: '2' },
-          { type: 'photo', src: '牙牙 Rem 3.png', title: '3' },
-          { type: 'photo', src: '牙牙 Rem 4.png', title: '4' }
-        ]
-      },
-      {
-        title: 'NEKO不是小小鹿 Cosplay Remielle - Zenless Zone Zero',
-        cosplayer: 'NEKO不是小小鹿',
-        cosplayerUrl: 'https://xhslink.com/o/96L4ys9LSIL',
-        source: 'Xiaohongshu',
-        cover: 'NEKO不是小小鹿 - Remielle 01.png',
-        items: [
-          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 01.png', title: '1' },
-          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 02.png', title: '2' },
-          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 03.png', title: '3' },
-          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 04.png', title: '4' },
-          { type: 'photo', src: 'NEKO不是小小鹿 - Remielle 05.png', title: '5' }
+          { type: 'photo', src: '咪酱今天早睡了吗 - Robin 01.png', title: '1' },
+          { type: 'photo', src: '咪酱今天早睡了吗 - Robin 02.png', title: '2' },
+          { type: 'photo', src: '咪酱今天早睡了吗 - Robin 03.png', title: '3' }
         ]
       }
     ];
@@ -1850,8 +2078,12 @@
     const shinyBtn = document.getElementById('shinyBtn');
     const shinyModal = document.getElementById('shinyModal');
     const shinyModalTitle = document.getElementById('shinyModalTitle');
-    const shinyModalText = document.getElementById('shinyModalText');
     const shinyStatus = document.getElementById('shinyStatus');
+    const gachaTrack = document.getElementById('gachaTrack');
+    const gachaResultTitle = document.getElementById('gachaResultTitle');
+    const gachaResultSub = document.getElementById('gachaResultSub');
+    const gachaSpinBtn = document.getElementById('gachaSpinBtn');
+    const gachaOpenBtn = document.getElementById('gachaOpenBtn');
     const shinyCloseBtn = document.getElementById('shinyCloseBtn');
 
     const lightbox = document.getElementById('lightbox');
@@ -1872,6 +2104,11 @@
     let isDownloadingAll = false;
     let searchQuery = '';
 
+    let gachaSpinning = false;
+    let gachaPickedIndex = null;
+    let gachaStatusKey = 'shinyStatusReady';
+    let gachaRafId = null;
+
     const pCanvas = document.getElementById('particles');
     const pCtx = pCanvas.getContext('2d');
     let pWidth = 0;
@@ -1879,6 +2116,15 @@
     let lastWindowWidth = window.innerWidth;
     let particles = [];
     let particlesRafId = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function syncBodyPaddingForNavbar() {
       if (!mainNavbar) return;
@@ -1888,18 +2134,48 @@
       }
     }
 
-    function attachSmoothImageLoad(img, wrap) {
+    function attachSmoothImageLoad(img, wrap, rawSrc = '') {
       const reveal = () => {
         img.classList.add('loaded');
-        if (wrap) wrap.classList.add('loaded');
+        if (wrap) {
+          wrap.classList.remove('error');
+          wrap.classList.add('loaded');
+          const errBox = wrap.querySelector('.thumb-error-msg');
+          if (errBox) errBox.remove();
+        }
       };
-      if (img.complete && img.naturalWidth > 0) {
-        reveal();
+
+      const handleError = () => {
+        if (!wrap) return;
+        const t = i18n[currentLang] || i18n.en;
+        wrap.classList.add('loaded', 'error');
+        if (!wrap.querySelector('.thumb-error-msg')) {
+          const errBox = document.createElement('div');
+          errBox.className = 'thumb-error-msg';
+          errBox.innerHTML = `
+            <span>${escapeHtml(t.imageFailed)}</span>
+            <small>${escapeHtml(rawSrc)}</small>
+            <button type="button" class="thumb-retry-btn">${escapeHtml(t.retry)}</button>
+          `;
+          errBox.addEventListener('click', (e) => e.stopPropagation());
+          errBox.querySelector('.thumb-retry-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            errBox.remove();
+            wrap.classList.remove('error');
+            img.classList.remove('loaded');
+            const sep = img.src.includes('?') ? '&' : '?';
+            img.src = `${mediaUrl(rawSrc)}${sep}t=${Date.now()}`;
+          });
+          wrap.appendChild(errBox);
+        }
+      };
+
+      if (img.complete) {
+        if (img.naturalWidth > 0) reveal();
+        else handleError();
       } else {
         img.addEventListener('load', reveal, { once: true });
-        img.addEventListener('error', () => {
-          if (wrap) wrap.classList.add('loaded');
-        }, { once: true });
+        img.addEventListener('error', handleError, { once: true });
       }
     }
 
@@ -2039,15 +2315,6 @@
       }
     });
 
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     function safeExternalUrl(url) {
       if (!url) return '';
       try {
@@ -2176,9 +2443,17 @@
       reduceEffectsDesc.textContent = t.reduceEffectsDesc;
       settingsCloseBtn.textContent = t.settingsClose;
       shinyModalTitle.textContent = t.shinyModalTitle;
-      shinyModalText.textContent = t.shinyModalText;
-      shinyStatus.textContent = t.shinyStatus;
+      shinyStatus.textContent = t[gachaStatusKey] || t.shinyStatusReady;
+      gachaSpinBtn.textContent = t.gachaSpin;
+      gachaOpenBtn.textContent = t.gachaOpen;
       shinyCloseBtn.textContent = t.shinyClose;
+      if (gachaPickedIndex === null && !gachaSpinning) {
+        gachaResultTitle.textContent = t.gachaPrompt;
+      } else if (gachaPickedIndex !== null && folders[gachaPickedIndex]) {
+        const picked = folders[gachaPickedIndex];
+        gachaResultTitle.textContent = picked.title;
+        gachaResultSub.textContent = picked.cosplayer ? `${t.nameLabel}: ${picked.cosplayer}` : '';
+      }
       langOptions.forEach((opt) => {
         opt.classList.toggle('active', opt.getAttribute('data-lang') === currentLang);
       });
@@ -2195,6 +2470,7 @@
         renderFolderItems(currentFolderIndex, false);
       }
       if (!lightbox.hidden) updateLightbox();
+      if (!shinyModal.hidden && !gachaSpinning) renderGachaPreviewReel();
     }
 
     if (!sessionStorage.getItem('viren_notice_seen')) {
@@ -2230,6 +2506,7 @@
         settingsModal.hidden = true;
       }
       if (!shinyModal.hidden && (!state || state.view !== 'shiny')) {
+        stopGachaSpin();
         shinyModal.hidden = true;
       }
       if (!lightbox.hidden && (!state || state.view !== 'lightbox')) {
@@ -2259,6 +2536,7 @@
         settingsModal.hidden = false;
       } else if (state.view === 'shiny') {
         shinyModal.hidden = false;
+        renderGachaPreviewReel();
       }
     });
 
@@ -2276,16 +2554,143 @@
       }
     });
 
+    function stopGachaSpin() {
+      if (gachaRafId !== null) {
+        cancelAnimationFrame(gachaRafId);
+        gachaRafId = null;
+      }
+      gachaSpinning = false;
+      gachaSpinBtn.disabled = false;
+    }
+
+    function renderGachaPreviewReel() {
+      if (!folders.length) return;
+      const repeatCount = 3;
+      const strip = [];
+      for (let r = 0; r < repeatCount; r++) {
+        for (let i = 0; i < folders.length; i++) {
+          strip.push({ folder: folders[i], index: i });
+        }
+      }
+      gachaTrack.innerHTML = strip.map(({ folder, index }) => {
+        const label = folder.cosplayer || folder.title;
+        return `
+          <div class="gacha-slot" data-folder-index="${index}">
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
+            <div class="gacha-slot-label">${escapeHtml(label)}</div>
+          </div>
+        `;
+      }).join('');
+      gachaTrack.style.transform = 'translate3d(0, 0, 0)';
+    }
+
+    function spinGachaReel() {
+      if (gachaSpinning || !folders.length) return;
+      const t = i18n[currentLang] || i18n.en;
+      stopGachaSpin();
+
+      gachaSpinning = true;
+      gachaPickedIndex = null;
+      gachaOpenBtn.disabled = true;
+      gachaSpinBtn.disabled = true;
+      gachaStatusKey = 'shinyStatusSpinning';
+      shinyStatus.textContent = t.shinyStatusSpinning;
+      gachaResultSub.textContent = '';
+
+      const targetIndex = Math.floor(Math.random() * folders.length);
+      const loops = reduceEffects ? 1 : 4;
+      const strip = [];
+      for (let l = 0; l < loops; l++) {
+        for (let i = 0; i < folders.length; i++) {
+          strip.push({ folder: folders[i], index: i });
+        }
+      }
+      const winnerSlotPos = strip.length;
+      for (let i = 0; i < folders.length; i++) {
+        strip.push({ folder: folders[i], index: i });
+      }
+
+      gachaTrack.innerHTML = strip.map(({ folder, index }, pos) => {
+        const label = folder.cosplayer || folder.title;
+        return `
+          <div class="gacha-slot${pos === winnerSlotPos + targetIndex ? ' winner-candidate' : ''}" data-folder-index="${index}" data-pos="${pos}">
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
+            <div class="gacha-slot-label">${escapeHtml(label)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const slotEls = gachaTrack.querySelectorAll('.gacha-slot');
+      const winnerEl = slotEls[winnerSlotPos + targetIndex];
+      const stageWidth = gachaTrack.parentElement.getBoundingClientRect().width;
+      const startX = 0;
+      const targetX = winnerEl
+        ? (stageWidth / 2) - (winnerEl.offsetLeft + winnerEl.offsetWidth / 2)
+        : 0;
+
+      const duration = reduceEffects ? 250 : 2100;
+      const startTime = performance.now();
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeOutCubic(progress);
+        const currentX = startX + (targetX - startX) * eased;
+        gachaTrack.style.transform = `translate3d(${currentX.toFixed(2)}px, 0, 0)`;
+
+        if (progress < 1) {
+          gachaRafId = requestAnimationFrame(tick);
+        } else {
+          gachaRafId = null;
+          gachaSpinning = false;
+          gachaSpinBtn.disabled = false;
+          gachaPickedIndex = targetIndex;
+          gachaOpenBtn.disabled = false;
+          gachaStatusKey = 'shinyStatusResult';
+          shinyStatus.textContent = t.shinyStatusResult;
+
+          if (winnerEl) {
+            winnerEl.classList.add('winner');
+          }
+          const picked = folders[targetIndex];
+          gachaResultTitle.textContent = picked.title;
+          gachaResultSub.textContent = picked.cosplayer ? `${t.nameLabel}: ${picked.cosplayer}` : '';
+        }
+      }
+
+      gachaRafId = requestAnimationFrame(tick);
+    }
+
     shinyBtn.addEventListener('click', () => {
       closeLangMenu();
       shinyModal.hidden = false;
+      renderGachaPreviewReel();
       pushNavState({ view: 'shiny' });
     });
+
+    gachaSpinBtn.addEventListener('click', spinGachaReel);
+
+    gachaOpenBtn.addEventListener('click', () => {
+      if (gachaPickedIndex === null || !folders[gachaPickedIndex]) return;
+      const idx = gachaPickedIndex;
+      stopGachaSpin();
+      shinyModal.hidden = true;
+      renderFolderItems(idx);
+      pushNavState({ view: 'folder', folderIndex: idx });
+    });
+
     shinyCloseBtn.addEventListener('click', () => {
+      stopGachaSpin();
       goBackOrClose('shiny', () => { shinyModal.hidden = true; });
     });
+
     shinyModal.addEventListener('click', (e) => {
       if (e.target === shinyModal) {
+        stopGachaSpin();
         goBackOrClose('shiny', () => { shinyModal.hidden = true; });
       }
     });
@@ -2449,7 +2854,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap);
+        attachSmoothImageLoad(img, wrap, folder.cover);
         card.addEventListener('click', () => {
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
@@ -2479,9 +2884,11 @@
       let hasMeta = false;
       if (folder.cosplayer) {
         const safeUrl = safeExternalUrl(folder.cosplayerUrl);
-        cosplayerTag.innerHTML = safeUrl
-          ? `${t.nameLabel}: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
-          : `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`;
+        if (safeUrl) {
+          cosplayerTag.innerHTML = `${t.nameLabel}: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`;
+        } else {
+          cosplayerTag.textContent = `${t.nameLabel}: ${folder.cosplayer}`;
+        }
         cosplayerTag.hidden = false;
         hasMeta = true;
       } else {
@@ -2501,7 +2908,8 @@
       folder.items.forEach((item, idx) => {
         const card = document.createElement('article');
         card.className = 'card';
-        const thumbSrc = mediaUrl(item.type === 'video' ? (item.thumb || folder.cover) : item.src);
+        const rawThumb = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
+        const thumbSrc = mediaUrl(rawThumb);
         const altText = formatItemTitle(item);
         card.innerHTML = `
           <div class="thumb-wrap">
@@ -2515,7 +2923,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap);
+        attachSmoothImageLoad(img, wrap, rawThumb);
         wrap.addEventListener('click', () => openLightbox(idx));
         card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
         grid.appendChild(card);
@@ -2554,7 +2962,7 @@
         img.src = srcUrl;
         img.alt = titleText;
         img.decoding = 'async';
-        attachSmoothImageLoad(img, null);
+        attachSmoothImageLoad(img, null, item.src);
         lbMediaWrap.appendChild(img);
       }
       lbTitle.textContent = '';
@@ -2631,6 +3039,20 @@
       }
     });
 
+    async function loadCollections() {
+      try {
+        const res = await fetch('./collections.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            folders = data;
+          }
+        }
+      } catch (err) {}
+      renderFolders();
+      syncFastScroll();
+    }
+
     try {
       history.replaceState({ view: 'home' }, '');
     } catch (err) {}
@@ -2640,6 +3062,7 @@
     syncSearchIcons();
     renderFolders();
     syncFastScroll();
+    loadCollections();
 
     window.addEventListener('resize', () => {
       syncBodyPaddingForNavbar();
