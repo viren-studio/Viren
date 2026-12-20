@@ -1425,7 +1425,7 @@
 
   <main class="container">
     <section class="hero" id="heroSection">
-      <button class="hero-shiny-btn" id="shinyBtn" type="button" aria-label="Shiny">
+      <button class="hero-shiny-btn" id="shinyBtn" type="button" aria-label="Shiny" hidden disabled aria-hidden="true">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
           <path d="M19 3v3"></path>
@@ -1544,8 +1544,8 @@
     </div>
   </div>
 
-  <!-- Modal Shiny (Horizontal Slot Reel Gacha) -->
-  <div class="modal-backdrop" id="shinyModal" hidden role="dialog" aria-modal="true" aria-labelledby="shinyModalTitle">
+  <!-- Modal Shiny (Horizontal Slot Reel Gacha - Temporarily Disabled) -->
+  <div class="modal-backdrop" id="shinyModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="shinyModalTitle">
     <div class="modal-card">
       <div class="modal-icon" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -1568,7 +1568,7 @@
       </div>
 
       <div class="gacha-actions">
-        <button class="modal-btn" id="gachaSpinBtn" type="button">Spin</button>
+        <button class="modal-btn" id="gachaSpinBtn" type="button" disabled>Spin</button>
         <button class="modal-btn secondary" id="gachaOpenBtn" type="button" disabled>Open Collection →</button>
       </div>
       <button class="modal-btn secondary" id="shinyCloseBtn" type="button">Close</button>
@@ -1587,6 +1587,8 @@
   </div>
 
   <script>
+    const GACHA_ENABLED = false;
+
     const i18n = {
       en: {
         heroSub: 'Find your favorites.',
@@ -2470,7 +2472,7 @@
         renderFolderItems(currentFolderIndex, false);
       }
       if (!lightbox.hidden) updateLightbox();
-      if (!shinyModal.hidden && !gachaSpinning) renderGachaPreviewReel();
+      if (GACHA_ENABLED && !shinyModal.hidden && !gachaSpinning) renderGachaPreviewReel();
     }
 
     if (!sessionStorage.getItem('viren_notice_seen')) {
@@ -2505,9 +2507,10 @@
       if (!settingsModal.hidden && (!state || state.view !== 'settings')) {
         settingsModal.hidden = true;
       }
-      if (!shinyModal.hidden && (!state || state.view !== 'shiny')) {
+      if (!shinyModal.hidden && (!GACHA_ENABLED || !state || state.view !== 'shiny')) {
         stopGachaSpin();
         shinyModal.hidden = true;
+        shinyModal.setAttribute('aria-hidden', 'true');
       }
       if (!lightbox.hidden && (!state || state.view !== 'lightbox')) {
         closeLightboxUI();
@@ -2534,8 +2537,9 @@
         }
       } else if (state.view === 'settings') {
         settingsModal.hidden = false;
-      } else if (state.view === 'shiny') {
+      } else if (state.view === 'shiny' && GACHA_ENABLED) {
         shinyModal.hidden = false;
+        shinyModal.removeAttribute('aria-hidden');
         renderGachaPreviewReel();
       }
     });
@@ -2560,11 +2564,11 @@
         gachaRafId = null;
       }
       gachaSpinning = false;
-      gachaSpinBtn.disabled = false;
+      gachaSpinBtn.disabled = true;
     }
 
     function renderGachaPreviewReel() {
-      if (!folders.length) return;
+      if (!GACHA_ENABLED || !folders.length) return;
       const repeatCount = 3;
       const strip = [];
       for (let r = 0; r < repeatCount; r++) {
@@ -2585,7 +2589,7 @@
     }
 
     function spinGachaReel() {
-      if (gachaSpinning || !folders.length) return;
+      if (!GACHA_ENABLED || gachaSpinning || !folders.length) return;
       const t = i18n[currentLang] || i18n.en;
       stopGachaSpin();
 
@@ -2647,7 +2651,7 @@
         } else {
           gachaRafId = null;
           gachaSpinning = false;
-          gachaSpinBtn.disabled = false;
+          gachaSpinBtn.disabled = !GACHA_ENABLED;
           gachaPickedIndex = targetIndex;
           gachaOpenBtn.disabled = false;
           gachaStatusKey = 'shinyStatusResult';
@@ -2666,8 +2670,10 @@
     }
 
     shinyBtn.addEventListener('click', () => {
+      if (!GACHA_ENABLED) return;
       closeLangMenu();
       shinyModal.hidden = false;
+      shinyModal.removeAttribute('aria-hidden');
       renderGachaPreviewReel();
       pushNavState({ view: 'shiny' });
     });
@@ -2675,23 +2681,30 @@
     gachaSpinBtn.addEventListener('click', spinGachaReel);
 
     gachaOpenBtn.addEventListener('click', () => {
-      if (gachaPickedIndex === null || !folders[gachaPickedIndex]) return;
+      if (!GACHA_ENABLED || gachaPickedIndex === null || !folders[gachaPickedIndex]) return;
       const idx = gachaPickedIndex;
       stopGachaSpin();
       shinyModal.hidden = true;
+      shinyModal.setAttribute('aria-hidden', 'true');
       renderFolderItems(idx);
       pushNavState({ view: 'folder', folderIndex: idx });
     });
 
     shinyCloseBtn.addEventListener('click', () => {
       stopGachaSpin();
-      goBackOrClose('shiny', () => { shinyModal.hidden = true; });
+      goBackOrClose('shiny', () => {
+        shinyModal.hidden = true;
+        shinyModal.setAttribute('aria-hidden', 'true');
+      });
     });
 
     shinyModal.addEventListener('click', (e) => {
       if (e.target === shinyModal) {
         stopGachaSpin();
-        goBackOrClose('shiny', () => { shinyModal.hidden = true; });
+        goBackOrClose('shiny', () => {
+          shinyModal.hidden = true;
+          shinyModal.setAttribute('aria-hidden', 'true');
+        });
       }
     });
 
