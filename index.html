@@ -55,11 +55,18 @@
       display: none !important;
     }
 
+    html {
+      overflow-x: hidden;
+      background: var(--bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
       font-family: 'Inter', sans-serif;
       min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -69,13 +76,14 @@
     body::before {
       content: '';
       position: fixed;
-      inset: -10%;
+      inset: 0;
       background:
         radial-gradient(circle at 18% 12%, rgba(124, 179, 255, 0.08), transparent 44%),
         radial-gradient(circle at 84% 24%, rgba(56, 189, 248, 0.06), transparent 48%),
         radial-gradient(circle at 50% 88%, rgba(59, 130, 246, 0.07), transparent 54%);
       pointer-events: none;
       z-index: 0;
+      transform: translateZ(0);
     }
 
     #particles {
@@ -85,6 +93,8 @@
       height: 100%;
       pointer-events: none;
       z-index: 0;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     a {
@@ -102,12 +112,14 @@
     .navbar {
       padding: 1rem 0;
       border-bottom: 1px solid rgba(124, 179, 255, 0.14);
-      background: rgba(7, 11, 20, 0.88);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 2px 14px rgba(7, 11, 20, 0.45);
       position: sticky;
       top: 0;
       z-index: 20;
+      transform: translateZ(0);
     }
 
     .nav-inner {
@@ -211,6 +223,34 @@
       background: var(--card);
       border: 1px solid rgba(124, 179, 255, 0.24);
       box-shadow: var(--glow-hero);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      contain: paint;
+    }
+
+    .hero-shiny-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(199, 224, 255, 0.45);
+      background: rgba(7, 11, 20, 0.78);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.28);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .hero-shiny-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+      background: rgba(124, 179, 255, 0.22);
+      box-shadow: 0 0 20px rgba(124, 179, 255, 0.45);
     }
 
     .hero-video {
@@ -221,6 +261,7 @@
       object-fit: cover;
       object-position: center;
       z-index: 0;
+      transform: translateZ(0);
     }
 
     .hero::before {
@@ -255,6 +296,7 @@
       animation: heroNeonSpin 5s linear infinite;
       pointer-events: none;
       z-index: 3;
+      will-change: transform;
     }
 
     @keyframes heroNeonSpin {
@@ -309,12 +351,102 @@
       box-shadow: 0 0 20px rgba(124, 179, 255, 0.45);
     }
 
+    .search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-top: 1.35rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.78rem 2.85rem 0.78rem 1rem;
+      border-radius: 12px;
+      background: rgba(124, 179, 255, 0.14);
+      border: 1px solid rgba(124, 179, 255, 0.36);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.16);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-decoration,
+    .search-input::-webkit-search-results-button,
+    .search-input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+
+    .search-input::placeholder {
+      color: rgba(238, 242, 255, 0.65);
+      font-weight: 500;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: rgba(124, 179, 255, 0.18);
+      box-shadow: 0 0 20px rgba(124, 179, 255, 0.32);
+    }
+
+    .search-icon,
+    .search-clear {
+      position: absolute;
+      right: 0.95rem;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    .search-icon {
+      pointer-events: none;
+    }
+
+    .search-icon svg,
+    .search-clear svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+
+    .search-clear {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 50%;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .search-clear:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 2.5rem 1rem;
+      font-size: 0.92rem;
+    }
+
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin: 2rem 0 1.25rem;
+      margin: 1.75rem 0 1.25rem;
       flex-wrap: wrap;
     }
 
@@ -336,21 +468,27 @@
     }
 
     .back-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      justify-content: center;
+      gap: 0.4rem;
+      width: auto;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      background: rgba(124, 179, 255, 0.11);
+      border: 1px solid rgba(124, 179, 255, 0.32);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
     }
 
     .back-btn:hover {
-      border-color: var(--accent);
-      box-shadow: var(--glow-soft);
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.36);
     }
 
     .count-badge {
@@ -370,10 +508,6 @@
       font-size: 0.92rem;
       font-weight: 500;
       display: block;
-    }
-
-    .meta-label {
-      color: var(--muted);
     }
 
     .cosplayer-link {
@@ -442,7 +576,7 @@
     }
 
     .card {
-      background: rgba(14, 20, 34, 0.9);
+      background: rgba(14, 20, 34, 0.94);
       border: 1px solid rgba(124, 179, 255, 0.14);
       border-radius: 14px;
       overflow: hidden;
@@ -450,8 +584,9 @@
       flex-direction: column;
       height: 100%;
       min-width: 0;
-      backdrop-filter: blur(4px);
       box-shadow: 0 0 12px rgba(7, 11, 20, 0.35);
+      transform: translateZ(0);
+      backface-visibility: hidden;
       transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
 
@@ -461,12 +596,29 @@
       box-shadow: 0 0 18px rgba(124, 179, 255, 0.2);
     }
 
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .thumb-wrap {
       position: relative;
       aspect-ratio: 3 / 4;
-      background: #0a0f1c;
+      background: linear-gradient(
+        110deg,
+        #0a0f1c 25%,
+        rgba(124, 179, 255, 0.12) 50%,
+        #0a0f1c 75%
+      );
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.4s ease-in-out infinite;
       overflow: hidden;
       cursor: pointer;
+    }
+
+    .thumb-wrap.loaded {
+      background: #0a0f1c;
+      animation: none;
     }
 
     .thumb-wrap::after {
@@ -482,20 +634,25 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      opacity: 0;
+      transition: opacity 0.38s ease;
+    }
+
+    .thumb-wrap img.loaded {
+      opacity: 1;
     }
 
     .badge {
       position: absolute;
       top: 0.6rem;
       left: 0.6rem;
-      background: rgba(7, 11, 20, 0.8);
+      background: rgba(7, 11, 20, 0.85);
       border: 1px solid rgba(124, 179, 255, 0.22);
       color: var(--accent-bright);
       font-size: 0.72rem;
       font-weight: 600;
       padding: 0.2rem 0.55rem;
       border-radius: 999px;
-      backdrop-filter: blur(4px);
       z-index: 1;
     }
 
@@ -506,7 +663,7 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: rgba(7, 11, 20, 0.76);
+      background: rgba(7, 11, 20, 0.78);
       border: 1px solid rgba(124, 179, 255, 0.45);
       box-shadow: 0 0 12px rgba(124, 179, 255, 0.25);
       display: grid;
@@ -517,27 +674,31 @@
     }
 
     .card-body {
-      padding: 0.75rem;
+      padding: 0.85rem;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.8rem;
       flex: 1;
     }
 
     .card-title {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
+      line-height: 1.38;
     }
 
     .card-sub {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      line-height: 1.4;
+      margin-top: 0.45rem;
     }
 
     .card-source {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: rgba(173, 204, 245, 0.78);
-      margin-top: 0.14rem;
+      line-height: 1.4;
+      margin-top: 0.2rem;
     }
 
     .btn-download {
@@ -573,14 +734,14 @@
       z-index: 45;
       pointer-events: none;
       opacity: 0;
-      transform: translateX(10px);
+      transform: translate3d(10px, 0, 0);
       transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .fast-scroll-track.visible,
     .fast-scroll-track.dragging {
       opacity: 1;
-      transform: translateX(0);
+      transform: translate3d(0, 0, 0);
     }
 
     .fast-scroll-thumb {
@@ -595,7 +756,7 @@
       pointer-events: auto;
       touch-action: none;
       cursor: grab;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
       transition: width 0.15s ease, background 0.15s ease;
     }
 
@@ -670,8 +831,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 13, 0.8);
-      backdrop-filter: blur(8px);
+      background: rgba(4, 7, 13, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 200;
       display: flex;
       align-items: center;
@@ -748,6 +910,81 @@
       opacity: 0.85;
     }
 
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: left;
+      background: rgba(7, 11, 20, 0.62);
+      border: 1px solid rgba(124, 179, 255, 0.2);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .setting-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background: #070b14;
+    }
+
     .shiny-pill {
       display: inline-block;
       margin: 0 auto;
@@ -789,7 +1026,6 @@
       position: fixed;
       inset: 0;
       background: rgba(4, 7, 13, 0.985);
-      backdrop-filter: blur(8px);
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -833,6 +1069,15 @@
       box-shadow: 0 0 22px rgba(124, 179, 255, 0.16);
     }
 
+    .lb-media-wrap img {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lb-media-wrap img.loaded {
+      opacity: 1;
+    }
+
     .lb-bar {
       display: flex;
       flex-wrap: nowrap;
@@ -870,6 +1115,50 @@
       color: #070b14;
       font-weight: 600;
     }
+
+    /* Mode Kurangi Efek */
+    body.reduce-effects::before,
+    body.reduce-effects #particles,
+    body.reduce-effects .hero::after,
+    body.reduce-effects .thumb-wrap::after {
+      display: none !important;
+    }
+
+    body.reduce-effects *,
+    body.reduce-effects *::before,
+    body.reduce-effects *::after {
+      animation: none !important;
+      transition: none !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      filter: none !important;
+    }
+
+    body.reduce-effects .navbar,
+    body.reduce-effects .modal-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    body.reduce-effects .navbar {
+      background: var(--bg);
+    }
+
+    body.reduce-effects .card {
+      background: var(--card);
+    }
+
+    body.reduce-effects .hero-video {
+      opacity: 1;
+    }
+
+    body.reduce-effects .hero {
+      background: var(--card);
+    }
+
+    body.reduce-effects .thumb-wrap {
+      background: #0a0f1c;
+    }
   </style>
 </head>
 <body>
@@ -887,11 +1176,10 @@
       </a>
 
       <div class="nav-actions">
-        <button class="nav-icon-btn" id="shinyBtn" type="button" aria-label="Shiny">
+        <button class="nav-icon-btn" id="settingsBtn" type="button" aria-label="Settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
-            <path d="M19 3v3"></path>
-            <path d="M17.5 4.5h3"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
 
@@ -905,7 +1193,14 @@
 
   <main class="container">
     <section class="hero" id="heroSection">
-      <video class="hero-video" autoplay loop muted playsinline poster="banner.jpg">
+      <button class="hero-shiny-btn" id="shinyBtn" type="button" aria-label="Shiny">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"></path>
+          <path d="M19 3v3"></path>
+          <path d="M17.5 4.5h3"></path>
+        </svg>
+      </button>
+      <video class="hero-video" id="heroVideo" preload="auto" loop muted playsinline poster="banner.jpg">
         <source src="banner.mp4" type="video/mp4" />
       </video>
       <div class="hero-content">
@@ -914,6 +1209,30 @@
         <a href="#galeri" class="hero-btn" id="heroBtn">View Collections →</a>
       </div>
     </section>
+
+    <form class="search-bar" id="searchBar" action="." role="search">
+      <input
+        type="search"
+        class="search-input"
+        id="searchInput"
+        placeholder="Search collections..."
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-label="Search collections"
+      />
+      <span class="search-icon" id="searchIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <button type="button" class="search-clear" id="searchClearBtn" hidden aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </form>
 
     <div class="section-head" id="galeri">
       <div class="section-left">
@@ -948,7 +1267,7 @@
     </div>
   </footer>
 
-  <!-- Modal Notice / Pemberitahuan -->
+  <!-- Modal Notice -->
   <div class="modal-backdrop" id="noticeModal" hidden role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="modal-card">
       <div class="modal-icon" aria-hidden="true">
@@ -960,10 +1279,36 @@
       </div>
       <h3 class="modal-title" id="noticeTitle">Notice</h3>
       <div class="modal-body">
-        <p id="noticeMain"></p>
+        <div id="noticeMain"></div>
         <div class="modal-contact-box" id="noticeContact"></div>
       </div>
       <button class="modal-btn" id="noticeCloseBtn" type="button">Understood</button>
+    </div>
+  </div>
+
+  <!-- Modal Settings -->
+  <div class="modal-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="settingsModalTitle">Settings</h3>
+      <div class="modal-body">
+        <label class="setting-row" for="reduceEffectsToggle">
+          <span class="setting-info">
+            <span class="setting-label" id="reduceEffectsLabel">Reduce Effects</span>
+            <span class="setting-desc" id="reduceEffectsDesc">Disable neon glow, particles, blur, and banner animation for smoother performance.</span>
+          </span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="reduceEffectsToggle" />
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+      <button class="modal-btn" id="settingsCloseBtn" type="button">Close</button>
     </div>
   </div>
 
@@ -1002,6 +1347,8 @@
       en: {
         heroSub: 'Discover. Enjoy. Download.',
         heroBtn: 'View Collections →',
+        searchPlaceholder: 'Search collections...',
+        noResults: 'No matching collections found.',
         album: 'Collections',
         back: '← Back',
         openFolder: 'Open Collection →',
@@ -1020,10 +1367,14 @@
         nameLabel: 'Name',
         sourceLabel: 'Source',
         noticeTitle: 'Notice',
-        noticeMain: 'Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others. Copyright for each piece of content remains with its original owner.',
-        noticeContact: 'If you are the content owner and wish to request removal or raise an objection, please contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
-        noticeFooter: 'Notice: Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others. Copyright for each piece of content remains with its original owner. Removal/objection requests: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
+        noticeMain: '<p>Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and other platforms.</p><p style="margin-top: 0.7rem;">Copyright for each content remains owned by its original owner.</p>',
+        noticeContact: 'If you are the content owner and wish to request removal or submit an objection, please contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: 'Notice: Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and other platforms. Copyright for each content remains owned by its original owner. If you are the content owner and wish to request removal or submit an objection, please contact us via TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
         noticeBtn: 'Understood',
+        settingsTitle: 'Settings',
+        reduceEffectsLabel: 'Reduce Effects',
+        reduceEffectsDesc: 'Disable neon glow, particles, blur, and banner animation for smoother performance.',
+        settingsClose: 'Close',
         shinyModalTitle: 'Shiny',
         shinyModalText: 'Special interactive features will appear here.',
         shinyStatus: 'Coming Soon',
@@ -1032,6 +1383,8 @@
       id: {
         heroSub: 'Discover. Enjoy. Download.',
         heroBtn: 'Lihat Koleksi →',
+        searchPlaceholder: 'Cari koleksi...',
+        noResults: 'Koleksi tidak ditemukan.',
         album: 'Koleksi',
         back: '← Kembali',
         openFolder: 'Buka Koleksi →',
@@ -1050,10 +1403,14 @@
         nameLabel: 'Nama',
         sourceLabel: 'Sumber',
         noticeTitle: 'Pemberitahuan',
-        noticeMain: 'Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya. Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya.',
-        noticeContact: 'Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
-        noticeFooter: 'Pemberitahuan: Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya. Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya. Penghapusan/keberatan: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
+        noticeMain: '<p>Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya.</p><p style="margin-top: 0.7rem;">Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya.</p>',
+        noticeContact: 'Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
+        noticeFooter: 'Pemberitahuan: Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya. Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya. Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
         noticeBtn: 'Mengerti',
+        settingsTitle: 'Pengaturan',
+        reduceEffectsLabel: 'Kurangi Efek',
+        reduceEffectsDesc: 'Matikan neon, partikel, blur, dan animasi banner agar lebih ringan dan tidak lag.',
+        settingsClose: 'Tutup',
         shinyModalTitle: 'Shiny',
         shinyModalText: 'Fitur spesial akan muncul di sini.',
         shinyStatus: 'Segera',
@@ -1062,6 +1419,7 @@
     };
 
     let currentLang = localStorage.getItem('viren_lang') || 'en';
+    let reduceEffects = localStorage.getItem('viren_reduce_effects') === '1';
 
     const camSvgSmall = `
       <svg class="cam-icon small" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1069,6 +1427,7 @@
         <circle cx="12" cy="13" r="4"></circle>
       </svg>`;
 
+    // Koleksi baru selalu taruh di paling atas (indeks 0)
     const folders = [
       {
         title: 'FragileDaisy Cosplay Grea - Manaria Friends',
@@ -1124,6 +1483,11 @@
     ];
 
     const heroSection = document.getElementById('heroSection');
+    const heroVideo = document.getElementById('heroVideo');
+    const searchBar = document.getElementById('searchBar');
+    const searchInput = document.getElementById('searchInput');
+    const searchIcon = document.getElementById('searchIcon');
+    const searchClearBtn = document.getElementById('searchClearBtn');
     const grid = document.getElementById('grid');
     const backBtn = document.getElementById('backBtn');
     const sectionTitle = document.getElementById('sectionTitle');
@@ -1144,6 +1508,14 @@
     const noticeMain = document.getElementById('noticeMain');
     const noticeContact = document.getElementById('noticeContact');
     const noticeCloseBtn = document.getElementById('noticeCloseBtn');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsModalTitle = document.getElementById('settingsModalTitle');
+    const reduceEffectsToggle = document.getElementById('reduceEffectsToggle');
+    const reduceEffectsLabel = document.getElementById('reduceEffectsLabel');
+    const reduceEffectsDesc = document.getElementById('reduceEffectsDesc');
+    const settingsCloseBtn = document.getElementById('settingsCloseBtn');
 
     const shinyBtn = document.getElementById('shinyBtn');
     const shinyModal = document.getElementById('shinyModal');
@@ -1168,6 +1540,166 @@
     let currentFolderIndex = null;
     let currentIndex = 0;
     let isDownloadingAll = false;
+    let searchQuery = '';
+
+    const pCanvas = document.getElementById('particles');
+    const pCtx = pCanvas.getContext('2d');
+    let pWidth = 0;
+    let pHeight = 0;
+    let lastWindowWidth = window.innerWidth;
+    let particles = [];
+    let particlesRafId = null;
+
+    function attachSmoothImageLoad(img, wrap) {
+      const reveal = () => {
+        img.classList.add('loaded');
+        if (wrap) wrap.classList.add('loaded');
+      };
+      if (img.complete && img.naturalWidth > 0) {
+        reveal();
+      } else {
+        img.addEventListener('load', reveal, { once: true });
+        img.addEventListener('error', () => {
+          if (wrap) wrap.classList.add('loaded');
+        }, { once: true });
+      }
+    }
+
+    function initParticles() {
+      pWidth = pCanvas.width = window.innerWidth;
+      pHeight = pCanvas.height = window.innerHeight;
+      const count = Math.min(45, Math.floor((pWidth * pHeight) / 20000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * pWidth,
+        y: Math.random() * pHeight,
+        r: Math.random() * 1.6 + 0.6,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -Math.random() * 0.3 - 0.08,
+        alpha: Math.random() * 0.42 + 0.14
+      }));
+    }
+
+    function drawParticles() {
+      if (reduceEffects) {
+        particlesRafId = null;
+        pCtx.clearRect(0, 0, pWidth, pHeight);
+        return;
+      }
+      pCtx.clearRect(0, 0, pWidth, pHeight);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) {
+          p.y = pHeight + 10;
+          p.x = Math.random() * pWidth;
+        }
+        if (p.x < -10) p.x = pWidth + 10;
+        if (p.x > pWidth + 10) p.x = -10;
+
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(140, 194, 255, ${p.alpha})`;
+        pCtx.fill();
+      }
+      particlesRafId = requestAnimationFrame(drawParticles);
+    }
+
+    function freezeHeroFrame() {
+      if (!heroVideo) return;
+      heroVideo.pause();
+      if (heroVideo.readyState >= 2) {
+        if (heroVideo.currentTime === 0) {
+          heroVideo.currentTime = 0.01;
+        }
+      } else {
+        const onLoaded = () => {
+          heroVideo.removeEventListener('loadeddata', onLoaded);
+          if (reduceEffects) {
+            heroVideo.currentTime = 0.01;
+            heroVideo.pause();
+          }
+        };
+        heroVideo.addEventListener('loadeddata', onLoaded);
+        heroVideo.load();
+      }
+    }
+
+    function applyReduceEffects(enabled) {
+      reduceEffects = enabled;
+      document.body.classList.toggle('reduce-effects', enabled);
+      reduceEffectsToggle.checked = enabled;
+
+      if (enabled) {
+        if (particlesRafId !== null) {
+          cancelAnimationFrame(particlesRafId);
+          particlesRafId = null;
+        }
+        pCtx.clearRect(0, 0, pWidth || window.innerWidth, pHeight || window.innerHeight);
+        freezeHeroFrame();
+      } else {
+        if (heroVideo && typeof heroVideo.play === 'function') {
+          heroVideo.play().catch(() => {});
+        }
+        if (particlesRafId === null) {
+          initParticles();
+          drawParticles();
+        }
+      }
+    }
+
+    reduceEffectsToggle.addEventListener('change', () => {
+      const enabled = reduceEffectsToggle.checked;
+      localStorage.setItem('viren_reduce_effects', enabled ? '1' : '0');
+      applyReduceEffects(enabled);
+    });
+
+    function syncSearchIcons() {
+      const hasText = searchInput.value.length > 0;
+      searchIcon.hidden = hasText;
+      searchClearBtn.hidden = !hasText;
+    }
+
+    function commitMobileSearch() {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      syncSearchIcons();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+      searchInput.blur();
+      if (searchQuery) {
+        document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    searchBar.addEventListener('submit', (e) => {
+      e.preventDefault();
+      commitMobileSearch();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        commitMobileSearch();
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      syncSearchIcons();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      syncSearchIcons();
+      searchInput.focus();
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+    });
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -1201,7 +1733,7 @@
       }
 
       const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      fsThumb.style.transform = `translateY(${ratio * usable}px)`;
+      fsThumb.style.transform = `translate3d(0, ${ratio * usable}px, 0)`;
       fsTrack.classList.add('visible');
 
       clearTimeout(fsHideTimer);
@@ -1245,13 +1777,13 @@
     fsThumb.addEventListener('pointerup', stopFastScrollDrag);
     fsThumb.addEventListener('pointercancel', stopFastScrollDrag);
     window.addEventListener('scroll', syncFastScroll, { passive: true });
-    window.addEventListener('resize', syncFastScroll);
 
     function applyStaticText() {
       const t = i18n[currentLang];
       document.documentElement.lang = currentLang;
       heroSub.textContent = t.heroSub;
       heroBtn.textContent = t.heroBtn;
+      searchInput.placeholder = t.searchPlaceholder;
       backBtn.textContent = t.back;
       if (!isDownloadingAll) {
         downloadAllBtn.textContent = t.downloadAll;
@@ -1260,10 +1792,14 @@
       lbNext.textContent = t.next;
       lbDownload.textContent = t.download;
       noticeTitle.textContent = t.noticeTitle;
-      noticeMain.textContent = t.noticeMain;
+      noticeMain.innerHTML = t.noticeMain;
       noticeContact.innerHTML = t.noticeContact;
       noticeCloseBtn.textContent = t.noticeBtn;
       footerNotice.innerHTML = t.noticeFooter;
+      settingsModalTitle.textContent = t.settingsTitle;
+      reduceEffectsLabel.textContent = t.reduceEffectsLabel;
+      reduceEffectsDesc.textContent = t.reduceEffectsDesc;
+      settingsCloseBtn.textContent = t.settingsClose;
       shinyModalTitle.textContent = t.shinyModalTitle;
       shinyModalText.textContent = t.shinyModalText;
       shinyStatus.textContent = t.shinyStatus;
@@ -1298,14 +1834,83 @@
       noticeModal.hidden = true;
     });
 
+    function pushNavState(state) {
+      try {
+        history.pushState(state, '');
+      } catch (err) {}
+    }
+
+    function goBackOrClose(expectedView, fallbackFn) {
+      if (history.state && history.state.view === expectedView) {
+        history.back();
+      } else {
+        fallbackFn();
+      }
+    }
+
+    window.addEventListener('popstate', (e) => {
+      const state = e.state;
+
+      if (!settingsModal.hidden && (!state || state.view !== 'settings')) {
+        settingsModal.hidden = true;
+      }
+      if (!shinyModal.hidden && (!state || state.view !== 'shiny')) {
+        shinyModal.hidden = true;
+      }
+      if (!lightbox.hidden && (!state || state.view !== 'lightbox')) {
+        closeLightboxUI();
+      }
+
+      if (!state || state.view === 'home') {
+        if (currentFolderIndex !== null) {
+          renderFolders();
+        }
+      } else if (state.view === 'folder') {
+        if (typeof state.folderIndex === 'number' && folders[state.folderIndex]) {
+          if (currentFolderIndex !== state.folderIndex) {
+            renderFolderItems(state.folderIndex, false);
+          }
+        }
+      } else if (state.view === 'lightbox') {
+        if (typeof state.folderIndex === 'number' && folders[state.folderIndex]) {
+          if (currentFolderIndex !== state.folderIndex) {
+            renderFolderItems(state.folderIndex, false);
+          }
+          currentIndex = typeof state.index === 'number' ? state.index : 0;
+          updateLightbox();
+          lightbox.hidden = false;
+        }
+      } else if (state.view === 'settings') {
+        settingsModal.hidden = false;
+      } else if (state.view === 'shiny') {
+        shinyModal.hidden = false;
+      }
+    });
+
+    settingsBtn.addEventListener('click', () => {
+      settingsModal.hidden = false;
+      pushNavState({ view: 'settings' });
+    });
+    settingsCloseBtn.addEventListener('click', () => {
+      goBackOrClose('settings', () => { settingsModal.hidden = true; });
+    });
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        goBackOrClose('settings', () => { settingsModal.hidden = true; });
+      }
+    });
+
     shinyBtn.addEventListener('click', () => {
       shinyModal.hidden = false;
+      pushNavState({ view: 'shiny' });
     });
     shinyCloseBtn.addEventListener('click', () => {
-      shinyModal.hidden = true;
+      goBackOrClose('shiny', () => { shinyModal.hidden = true; });
     });
     shinyModal.addEventListener('click', (e) => {
-      if (e.target === shinyModal) shinyModal.hidden = true;
+      if (e.target === shinyModal) {
+        goBackOrClose('shiny', () => { shinyModal.hidden = true; });
+      }
     });
 
     function mediaUrl(path) {
@@ -1353,9 +1958,7 @@
           try {
             await downloadFile(item.src, item.src);
             okCount++;
-          } catch (err) {
-            // lanjut ke file berikutnya
-          }
+          } catch (err) {}
           await new Promise((r) => setTimeout(r, 1100));
         }
         isDownloadingAll = false;
@@ -1380,9 +1983,7 @@
           const filename = item.src.split('/').pop() || `file-${i + 1}`;
           zip.file(filename, blob);
           addedCount++;
-        } catch (err) {
-          // skip file yang gagal di-fetch
-        }
+        } catch (err) {}
       }
 
       if (addedCount > 0) {
@@ -1421,15 +2022,31 @@
       const t = i18n[currentLang];
       currentFolderIndex = null;
       heroSection.hidden = false;
+      searchBar.hidden = false;
       backBtn.hidden = true;
       collectionMeta.hidden = true;
       downloadAllBtn.hidden = true;
       sectionTitle.innerHTML = `${camSvgSmall} ${t.album}`;
-      const fUnit = folders.length === 1 ? t.folderUnit : t.foldersUnit;
-      countBadge.textContent = `${folders.length} ${fUnit}`;
+
+      const filtered = folders
+        .map((folder, idx) => ({ folder, idx }))
+        .filter(({ folder }) => {
+          if (!searchQuery) return true;
+          const haystack = `${folder.title} ${folder.cosplayer || ''} ${folder.source || ''}`.toLowerCase();
+          return haystack.includes(searchQuery);
+        });
+
+      const fUnit = filtered.length === 1 ? t.folderUnit : t.foldersUnit;
+      countBadge.textContent = `${filtered.length} ${fUnit}`;
       grid.innerHTML = '';
 
-      folders.forEach((folder, idx) => {
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">${escapeHtml(t.noResults)}</div>`;
+        requestAnimationFrame(syncFastScroll);
+        return;
+      }
+
+      filtered.forEach(({ folder, idx }) => {
         const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
         const nameDisplay = folder.cosplayer
           ? `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`
@@ -1441,7 +2058,7 @@
         card.className = 'card';
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="lazy" />
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="lazy" decoding="async" />
             <span class="badge">${folder.items.length} ${fileUnit}</span>
           </div>
           <div class="card-body">
@@ -1453,7 +2070,13 @@
             <button class="btn-download" type="button">${t.openFolder}</button>
           </div>
         `;
-        card.addEventListener('click', () => renderFolderItems(idx));
+        const wrap = card.querySelector('.thumb-wrap');
+        const img = wrap.querySelector('img');
+        attachSmoothImageLoad(img, wrap);
+        card.addEventListener('click', () => {
+          renderFolderItems(idx);
+          pushNavState({ view: 'folder', folderIndex: idx });
+        });
         grid.appendChild(card);
       });
 
@@ -1465,6 +2088,7 @@
       const folder = folders[folderIndex];
       currentFolderIndex = folderIndex;
       heroSection.hidden = true;
+      searchBar.hidden = true;
       backBtn.hidden = false;
       downloadAllBtn.hidden = false;
       if (!isDownloadingAll) {
@@ -1478,8 +2102,8 @@
       if (folder.cosplayer) {
         const safeUrl = safeExternalUrl(folder.cosplayerUrl);
         cosplayerTag.innerHTML = safeUrl
-          ? `<span class="meta-label">${t.nameLabel}:</span> <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
-          : `<span class="meta-label">${t.nameLabel}:</span> ${escapeHtml(folder.cosplayer)}`;
+          ? `${t.nameLabel}: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
+          : `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`;
         cosplayerTag.hidden = false;
         hasMeta = true;
       } else {
@@ -1503,7 +2127,7 @@
         const altText = formatItemTitle(item);
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="lazy" />
+            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="eager" decoding="async" />
             <span class="badge">${item.type === 'video' ? 'VIDEO' : 'HD'}</span>
             ${item.type === 'video' ? '<div class="play-icon">▶</div>' : ''}
           </div>
@@ -1511,13 +2135,16 @@
             <button class="btn-download" type="button">${t.download}</button>
           </div>
         `;
-        card.querySelector('.thumb-wrap').addEventListener('click', () => openLightbox(idx));
+        const wrap = card.querySelector('.thumb-wrap');
+        const img = wrap.querySelector('img');
+        attachSmoothImageLoad(img, wrap);
+        wrap.addEventListener('click', () => openLightbox(idx));
         card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
         grid.appendChild(card);
       });
 
       if (shouldScroll) {
-        document.getElementById('galeri').scrollIntoView({ behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
       requestAnimationFrame(syncFastScroll);
@@ -1528,6 +2155,7 @@
       currentIndex = index;
       updateLightbox();
       lightbox.hidden = false;
+      pushNavState({ view: 'lightbox', folderIndex: currentFolderIndex, index });
     }
 
     function updateLightbox() {
@@ -1546,6 +2174,8 @@
         const img = document.createElement('img');
         img.src = srcUrl;
         img.alt = titleText;
+        img.decoding = 'async';
+        attachSmoothImageLoad(img, null);
         lbMediaWrap.appendChild(img);
       }
       lbTitle.textContent = '';
@@ -1557,9 +2187,13 @@
       };
     }
 
-    function closeLightbox() {
+    function closeLightboxUI() {
       lightbox.hidden = true;
       lbMediaWrap.innerHTML = '';
+    }
+
+    function closeLightbox() {
+      goBackOrClose('lightbox', closeLightboxUI);
     }
 
     lbClose.addEventListener('click', closeLightbox);
@@ -1604,61 +2238,37 @@
       }
     }, { passive: true });
 
-    backBtn.addEventListener('click', renderFolders);
-    homeLogo.addEventListener('click', (e) => {
-      e.preventDefault();
-      renderFolders();
+    backBtn.addEventListener('click', () => {
+      goBackOrClose('folder', renderFolders);
     });
 
+    homeLogo.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentFolderIndex !== null) {
+        goBackOrClose('folder', renderFolders);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    try {
+      history.replaceState({ view: 'home' }, '');
+    } catch (err) {}
+
     applyStaticText();
+    syncSearchIcons();
     renderFolders();
     syncFastScroll();
 
-    const pCanvas = document.getElementById('particles');
-    const pCtx = pCanvas.getContext('2d');
-    let pWidth, pHeight, particles;
-
-    function initParticles() {
-      pWidth = pCanvas.width = window.innerWidth;
-      pHeight = pCanvas.height = window.innerHeight;
-      const count = Math.min(55, Math.floor((pWidth * pHeight) / 16000));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * pWidth,
-        y: Math.random() * pHeight,
-        r: Math.random() * 1.7 + 0.6,
-        vx: (Math.random() - 0.5) * 0.24,
-        vy: -Math.random() * 0.34 - 0.08,
-        alpha: Math.random() * 0.45 + 0.16
-      }));
-    }
-
-    function drawParticles() {
-      pCtx.clearRect(0, 0, pWidth, pHeight);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.y < -10) {
-          p.y = pHeight + 10;
-          p.x = Math.random() * pWidth;
-        }
-        if (p.x < -10) p.x = pWidth + 10;
-        if (p.x > pWidth + 10) p.x = -10;
-
-        pCtx.save();
-        pCtx.beginPath();
-        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        pCtx.fillStyle = `rgba(140, 194, 255, ${p.alpha})`;
-        pCtx.shadowColor = 'rgba(124, 179, 255, 0.45)';
-        pCtx.shadowBlur = 4;
-        pCtx.fill();
-        pCtx.restore();
+    window.addEventListener('resize', () => {
+      syncFastScroll();
+      if (window.innerWidth !== lastWindowWidth) {
+        lastWindowWidth = window.innerWidth;
+        if (!reduceEffects) initParticles();
       }
-      requestAnimationFrame(drawParticles);
-    }
-
-    window.addEventListener('resize', initParticles);
+    });
     initParticles();
-    drawParticles();
+    applyReduceEffects(reduceEffects);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
