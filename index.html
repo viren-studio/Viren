@@ -366,10 +366,14 @@
     }
 
     .cosplayer-tag {
-      color: var(--accent);
+      color: var(--muted);
       font-size: 0.92rem;
       font-weight: 500;
       display: block;
+    }
+
+    .meta-label {
+      color: var(--muted);
     }
 
     .cosplayer-link {
@@ -1016,9 +1020,9 @@
         nameLabel: 'Name',
         sourceLabel: 'Source',
         noticeTitle: 'Notice',
-        noticeMain: 'Viren Gallery does not claim ownership of these photos. All credits go to the original cosplayer and photographer. Please visit the original sources such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others.',
-        noticeContact: 'Content removal requests for copyright owners:<br>contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
-        noticeFooter: 'Notice: Viren Gallery does not claim ownership of these photos. All credits go to the original cosplayer and photographer. Sources: Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others. Content removal: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
+        noticeMain: 'Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others. Copyright for each piece of content remains with its original owner.',
+        noticeContact: 'If you are the content owner and wish to request removal or raise an objection, please contact us via TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
+        noticeFooter: 'Notice: Content is displayed for appreciation and informational purposes, sourced from various platforms such as Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, and others. Copyright for each piece of content remains with its original owner. Removal/objection requests: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
         noticeBtn: 'Understood',
         shinyModalTitle: 'Shiny',
         shinyModalText: 'Special interactive features will appear here.',
@@ -1046,9 +1050,9 @@
         nameLabel: 'Nama',
         sourceLabel: 'Sumber',
         noticeTitle: 'Pemberitahuan',
-        noticeMain: 'Viren Gallery tidak mengklaim kepemilikan atas foto-foto ini. Seluruh kredit diberikan kepada cosplayer dan fotografer aslinya. Silakan kunjungi sumber asli berupa Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan lainnya.',
-        noticeContact: 'Pengajuan penghapusan konten bagi pemilik konten:<br>hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>',
-        noticeFooter: 'Pemberitahuan: Viren Gallery tidak mengklaim kepemilikan atas foto-foto ini. Seluruh kredit diberikan kepada cosplayer dan fotografer aslinya. Sumber asli: Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan lainnya. Pengajuan penghapusan konten: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
+        noticeMain: 'Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya. Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya.',
+        noticeContact: 'Jika Anda merupakan pemilik konten dan ingin mengajukan penghapusan atau menyampaikan keberatan, silakan hubungi kami melalui TikTok <a href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
+        noticeFooter: 'Pemberitahuan: Konten ditampilkan untuk tujuan apresiasi dan informasi, yang bersumber dari berbagai platform seperti Douyin, Weibo, Xiaohongshu, Instagram, TikTok, X, dan platform lainnya. Hak cipta atas setiap konten tetap dimiliki oleh pemilik aslinya. Penghapusan/keberatan: TikTok <a class="notice-link" href="https://www.tiktok.com/@viren_yz" target="_blank" rel="noopener">@viren_yz</a>.',
         noticeBtn: 'Mengerti',
         shinyModalTitle: 'Shiny',
         shinyModalText: 'Fitur spesial akan muncul di sini.',
@@ -1474,8 +1478,8 @@
       if (folder.cosplayer) {
         const safeUrl = safeExternalUrl(folder.cosplayerUrl);
         cosplayerTag.innerHTML = safeUrl
-          ? `${t.nameLabel}: <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
-          : `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`;
+          ? `<span class="meta-label">${t.nameLabel}:</span> <a class="cosplayer-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(folder.cosplayer)} ↗</a>`
+          : `<span class="meta-label">${t.nameLabel}:</span> ${escapeHtml(folder.cosplayer)}`;
         cosplayerTag.hidden = false;
         hasMeta = true;
       } else {
