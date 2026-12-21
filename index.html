@@ -25,7 +25,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <style>
     @property --angle {
       syntax: '<angle>';
@@ -1471,7 +1470,7 @@
           <path d="M17.5 4.5h3"></path>
         </svg>
       </button>
-      <video class="hero-video" id="heroVideo" preload="metadata" loop muted playsinline poster="banner.jpg">
+      <video class="hero-video" id="heroVideo" preload="none" loop muted playsinline poster="banner.jpg">
         <source src="banner.mp4" type="video/mp4" />
       </video>
       <div class="hero-content">
@@ -1634,6 +1633,8 @@
   <script>
     const GACHA_ENABLED = false;
     const COLLECTIONS_PER_PAGE = 10;
+    const COLLECTIONS_CACHE_KEY = 'viren_collections_cache_v1';
+    const JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
 
     const i18n = {
       en: {
@@ -2189,6 +2190,8 @@
     let currentIndex = 0;
     let isDownloadingAll = false;
     let searchQuery = '';
+    let isHeroVisible = true;
+    let jszipPromise = null;
 
     let gachaSpinning = false;
     let gachaPickedIndex = null;
@@ -2206,6 +2209,7 @@
     const loadedSrcCache = new Set();
     const failedSrcCache = new Set();
     const proxyLoadedCache = new Set();
+    const prefetchedUrls = new Set();
 
     const MAX_CONCURRENT_DECODE = 2;
     let activeDecodes = 0;
@@ -2293,13 +2297,14 @@
       }
     }
 
-    function buildThumbUrls(rawSrc) {
+    // Optimasi #1: proxy wsrv.nl dipakai untuk cover depan dan thumbnail isi koleksi
+    function buildThumbUrls(rawSrc, width = 400, quality = 60) {
       const originalUrl = new URL(mediaUrl(rawSrc), location.href).href;
-      const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(originalUrl) + '&w=400&q=60&output=webp';
+      const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(originalUrl)}&w=${width}&q=${quality}&output=webp`;
       return { originalUrl, proxyUrl };
     }
 
-    function attachSmoothImageLoad(img, wrap, rawSrc = '', token = currentRenderToken, deferDecode = false, useProxy = false) {
+    function attachSmoothImageLoad(img, wrap, rawSrc = '', token = currentRenderToken, deferDecode = false, useProxy = false, proxyWidth = 400, proxyQuality = 60) {
       const reveal = () => {
         if (rawSrc) {
           loadedSrcCache.add(rawSrc);
@@ -2357,7 +2362,7 @@
       };
 
       const { originalUrl, proxyUrl } = rawSrc
-        ? buildThumbUrls(rawSrc)
+        ? buildThumbUrls(rawSrc, proxyWidth, proxyQuality)
         : { originalUrl: '', proxyUrl: '' };
 
       const handleError = () => {
@@ -2429,8 +2434,19 @@
       particlesRafId = requestAnimationFrame(drawParticles);
     }
 
+    // Optimasi #2: bungkus <video> banner dengan IntersectionObserver & hindari load() saat reduceEffects aktif
+    if ('IntersectionObserver' in window && heroVideo) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          isHeroVisible = entry.isIntersecting;
+          syncBackgroundAnimation();
+        }
+      }, { threshold: 0.05 });
+      heroObserver.observe(heroSection);
+    }
+
     function syncBackgroundAnimation() {
-      if (reduceEffects || document.hidden || currentFolderIndex !== null) {
+      if (reduceEffects || document.hidden || currentFolderIndex !== null || !isHeroVisible) {
         if (particlesRafId !== null) {
           cancelAnimationFrame(particlesRafId);
           particlesRafId = null;
@@ -2439,6 +2455,9 @@
         if (heroVideo) heroVideo.pause();
       } else {
         if (heroVideo && typeof heroVideo.play === 'function') {
+          if (heroVideo.preload === 'none') {
+            heroVideo.preload = 'metadata';
+          }
           heroVideo.play().catch(() => {});
         }
         if (particlesRafId === null) {
@@ -2453,21 +2472,6 @@
     function freezeHeroFrame() {
       if (!heroVideo) return;
       heroVideo.pause();
-      if (heroVideo.readyState >= 2) {
-        if (heroVideo.currentTime === 0) {
-          heroVideo.currentTime = 0.01;
-        }
-      } else {
-        const onLoaded = () => {
-          heroVideo.removeEventListener('loadeddata', onLoaded);
-          if (reduceEffects) {
-            heroVideo.currentTime = 0.01;
-            heroVideo.pause();
-          }
-        };
-        heroVideo.addEventListener('loadeddata', onLoaded);
-        heroVideo.load();
-      }
     }
 
     function applyReduceEffects(enabled) {
@@ -2946,6 +2950,24 @@
       return encodeURI(path);
     }
 
+    // Optimasi #4: lazy-load JSZip hanya saat tombol Download All (.ZIP) ditekan
+    function loadJSZip() {
+      if (typeof JSZip !== 'undefined') return Promise.resolve(JSZip);
+      if (jszipPromise) return jszipPromise;
+      jszipPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = JSZIP_URL;
+        script.async = true;
+        script.onload = () => (typeof JSZip !== 'undefined' ? resolve(JSZip) : reject(new Error('JSZip missing')));
+        script.onerror = () => {
+          jszipPromise = null;
+          reject(new Error('JSZip load failed'));
+        };
+        document.head.appendChild(script);
+      });
+      return jszipPromise;
+    }
+
     async function downloadFile(url, filename, event) {
       if (event) event.stopPropagation();
       const encoded = mediaUrl(url);
@@ -2978,8 +3000,16 @@
       const t = i18n[currentLang] || i18n.en;
       isDownloadingAll = true;
       downloadAllBtn.disabled = true;
+      downloadAllBtn.textContent = `↓ ${t.packingZip}...`;
 
-      if (typeof JSZip === 'undefined') {
+      let ZipClass = null;
+      try {
+        ZipClass = await loadJSZip();
+      } catch (err) {
+        ZipClass = null;
+      }
+
+      if (!ZipClass) {
         let okCount = 0;
         for (let i = 0; i < folder.items.length; i++) {
           const item = folder.items[i];
@@ -2999,7 +3029,7 @@
         return;
       }
 
-      const zip = new JSZip();
+      const zip = new ZipClass();
       let addedCount = 0;
 
       for (let i = 0; i < folder.items.length; i++) {
@@ -3047,6 +3077,26 @@
       return `${prefix} ${item.title}`;
     }
 
+    // Optimasi #5: prefetch cover halaman berikutnya saat idle
+    function scheduleNextPagePrefetch(nextSlice) {
+      if (!nextSlice || !nextSlice.length) return;
+      const run = () => {
+        for (const { folder } of nextSlice) {
+          const { proxyUrl } = buildThumbUrls(folder.cover, 400, 60);
+          if (prefetchedUrls.has(proxyUrl) || proxyLoadedCache.has(proxyUrl)) continue;
+          prefetchedUrls.add(proxyUrl);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = proxyUrl;
+        }
+      };
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(run, { timeout: 2500 });
+      } else {
+        setTimeout(run, 600);
+      }
+    }
+
     function renderFolders() {
       resetCardCulling();
       const token = currentRenderToken;
@@ -3085,6 +3135,7 @@
 
       const startIdx = (currentPage - 1) * COLLECTIONS_PER_PAGE;
       const paged = filtered.slice(startIdx, startIdx + COLLECTIONS_PER_PAGE);
+      const nextPaged = filtered.slice(startIdx + COLLECTIONS_PER_PAGE, startIdx + COLLECTIONS_PER_PAGE * 2);
 
       paginationBar.hidden = filtered.length <= COLLECTIONS_PER_PAGE;
       pageInfo.textContent = `${currentPage} / ${totalPages}`;
@@ -3099,7 +3150,7 @@
         const sourceLine = folder.source
           ? `<div class="card-source">${t.sourceLabel}: ${escapeHtml(folder.source)}</div>`
           : '';
-        const { proxyUrl } = buildThumbUrls(folder.cover);
+        const { proxyUrl } = buildThumbUrls(folder.cover, 400, 60);
         const cachedOk = loadedSrcCache.has(folder.cover) || proxyLoadedCache.has(proxyUrl);
         const initialSrc = cachedOk ? proxyUrl : '';
         const card = document.createElement('article');
@@ -3120,7 +3171,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, folder.cover, token, !cachedOk, true);
+        attachSmoothImageLoad(img, wrap, folder.cover, token, !cachedOk, true, 400, 60);
         card.addEventListener('click', () => {
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
@@ -3131,6 +3182,7 @@
 
       grid.replaceChildren(fragment);
       setupCardCulling(cards, token);
+      scheduleNextPagePrefetch(nextPaged);
       syncBodyPaddingForNavbar();
       requestAnimationFrame(syncFastScroll);
     }
@@ -3183,13 +3235,14 @@
         const card = document.createElement('article');
         card.className = 'card';
         const rawThumb = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
-        const thumbSrc = mediaUrl(rawThumb);
+        const { proxyUrl } = buildThumbUrls(rawThumb, 500, 70);
         const altText = formatItemTitle(item);
-        const cachedOk = loadedSrcCache.has(rawThumb);
+        const cachedOk = loadedSrcCache.has(rawThumb) || proxyLoadedCache.has(proxyUrl);
         const loadMode = (idx < 3 || cachedOk) ? 'eager' : 'lazy';
+        const initialSrc = (idx < 3 || cachedOk) ? proxyUrl : '';
         card.innerHTML = `
           <div class="thumb-wrap${cachedOk ? ' loaded' : ''}">
-            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="${loadMode}" decoding="async" class="${cachedOk ? 'loaded' : ''}" />
+            <img data-src="${proxyUrl}" src="${initialSrc}" alt="${escapeHtml(altText)}" loading="${loadMode}" decoding="async" class="${cachedOk ? 'loaded' : ''}" />
             <span class="badge">${item.type === 'video' ? 'VIDEO' : 'HD'}</span>
             ${item.type === 'video' ? '<div class="play-icon">▶</div>' : ''}
           </div>
@@ -3199,7 +3252,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3 && !cachedOk, false);
+        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3 && !cachedOk, true, 500, 70);
         wrap.addEventListener('click', () => openLightbox(idx));
         card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
         fragment.appendChild(card);
@@ -3325,6 +3378,17 @@
       return JSON.stringify(list.map((f) => [f.title, f.cover, f.items ? f.items.length : 0]));
     }
 
+    // Optimasi #5: boot instan dari sessionStorage lalu sinkronisasi dengan collections.json
+    try {
+      const cachedJson = sessionStorage.getItem(COLLECTIONS_CACHE_KEY);
+      if (cachedJson) {
+        const cachedData = JSON.parse(cachedJson);
+        if (Array.isArray(cachedData) && cachedData.length) {
+          folders = cachedData;
+        }
+      }
+    } catch (err) {}
+
     let lastFoldersSnapshot = foldersSnapshot(folders);
 
     async function loadCollections() {
@@ -3335,6 +3399,9 @@
           if (Array.isArray(data) && data.length) {
             const nextSnapshot = foldersSnapshot(data);
             folders = data;
+            try {
+              sessionStorage.setItem(COLLECTIONS_CACHE_KEY, JSON.stringify(data));
+            } catch (err) {}
             if (nextSnapshot !== lastFoldersSnapshot) {
               lastFoldersSnapshot = nextSnapshot;
               if (currentFolderIndex === null) {
