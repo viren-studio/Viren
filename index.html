@@ -2155,6 +2155,7 @@
     // Cache status gambar agar balik dari koleksi tidak loading ulang
     const loadedSrcCache = new Set();
     const failedSrcCache = new Set();
+    const proxyLoadedCache = new Set();
 
     // Culling & decode queue
     const MAX_CONCURRENT_DECODE = 2;
@@ -2215,10 +2216,8 @@
             if (!img.src && img.dataset.src) {
               img.src = img.dataset.src;
             }
-          } else {
-            if (!wrap.classList.contains('loaded')) {
-              wrap.classList.add('is-offscreen');
-            }
+          } else if (!wrap.classList.contains('loaded')) {
+            wrap.classList.add('is-offscreen');
           }
         }
       }, { rootMargin: '240px 0px' });
@@ -2245,11 +2244,20 @@
       }
     }
 
-    function attachSmoothImageLoad(img, wrap, rawSrc = '', token = currentRenderToken, deferDecode = false) {
+    function buildThumbUrls(rawSrc) {
+      const originalUrl = new URL(mediaUrl(rawSrc), location.href).href;
+      const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(originalUrl) + '&w=400&q=60&output=webp';
+      return { originalUrl, proxyUrl };
+    }
+
+    function attachSmoothImageLoad(img, wrap, rawSrc = '', token = currentRenderToken, deferDecode = false, useProxy = false) {
       const reveal = () => {
         if (rawSrc) {
           loadedSrcCache.add(rawSrc);
           failedSrcCache.delete(rawSrc);
+        }
+        if (img.currentSrc || img.src) {
+          proxyLoadedCache.add(img.currentSrc || img.src);
         }
         img.classList.add('loaded');
         if (wrap) {
@@ -2260,7 +2268,7 @@
         }
       };
 
-      const handleError = () => {
+      const showErrorUi = () => {
         if (rawSrc) failedSrcCache.add(rawSrc);
         if (!wrap) return;
         const t = i18n[currentLang] || i18n.en;
@@ -2280,7 +2288,8 @@
             errBox.remove();
             wrap.classList.remove('error');
             img.classList.remove('loaded');
-            const sep = img.src.includes('?') ? '&' : '?';
+            delete img.dataset.wsrvFallbackDone;
+            const sep = mediaUrl(rawSrc).includes('?') ? '&' : '?';
             img.src = `${mediaUrl(rawSrc)}${sep}t=${Date.now()}`;
           });
           wrap.appendChild(errBox);
@@ -2289,7 +2298,8 @@
 
       const onReady = () => {
         if (token !== currentRenderToken) return;
-        if (deferDecode && !(rawSrc && loadedSrcCache.has(rawSrc))) {
+        const isCached = rawSrc && loadedSrcCache.has(rawSrc);
+        if (deferDecode && !isCached) {
           decodeQueue.push({ img, reveal, token });
           pumpDecodeQueue();
         } else {
@@ -2297,12 +2307,38 @@
         }
       };
 
+      const { originalUrl, proxyUrl } = rawSrc
+        ? buildThumbUrls(rawSrc)
+        : { originalUrl: '', proxyUrl: '' };
+
+      const handleError = () => {
+        if (useProxy && rawSrc && !img.dataset.wsrvFallbackDone) {
+          img.dataset.wsrvFallbackDone = '1';
+          img.addEventListener('load', onReady, { once: true });
+          img.addEventListener('error', showErrorUi, { once: true });
+          img.src = originalUrl;
+          return;
+        }
+        showErrorUi();
+      };
+
+      img.addEventListener('load', onReady, { once: true });
+      img.addEventListener('error', handleError, { once: true });
+
+      if (useProxy && rawSrc) {
+        const alreadyReady =
+          loadedSrcCache.has(rawSrc) ||
+          proxyLoadedCache.has(proxyUrl) ||
+          (img.complete && img.naturalWidth > 0);
+        if (!alreadyReady && img.src !== proxyUrl) {
+          delete img.dataset.wsrvFallbackDone;
+          img.src = proxyUrl;
+        }
+      }
+
       if (img.complete) {
         if (img.naturalWidth > 0) onReady();
         else handleError();
-      } else {
-        img.addEventListener('load', onReady, { once: true });
-        img.addEventListener('error', handleError, { once: true });
       }
     }
 
@@ -2988,12 +3024,14 @@
         const sourceLine = folder.source
           ? `<div class="card-source">${t.sourceLabel}: ${escapeHtml(folder.source)}</div>`
           : '';
-        const cachedOk = loadedSrcCache.has(folder.cover);
+        const { proxyUrl } = buildThumbUrls(folder.cover);
+        const cachedOk = loadedSrcCache.has(folder.cover) || proxyLoadedCache.has(proxyUrl);
+        const initialSrc = cachedOk ? proxyUrl : '';
         const card = document.createElement('article');
         card.className = 'card';
         card.innerHTML = `
           <div class="thumb-wrap${cachedOk ? ' loaded' : ''}">
-            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" class="${cachedOk ? 'loaded' : ''}" />
+            <img data-src="${proxyUrl}" src="${initialSrc}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" class="${cachedOk ? 'loaded' : ''}" />
             <span class="badge">${folder.items.length} ${fileUnit}</span>
           </div>
           <div class="card-body">
@@ -3007,7 +3045,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, folder.cover, token, !cachedOk);
+        attachSmoothImageLoad(img, wrap, folder.cover, token, !cachedOk, true);
         card.addEventListener('click', () => {
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
@@ -3085,7 +3123,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3 && !cachedOk);
+        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3 && !cachedOk, false);
         wrap.addEventListener('click', () => openLightbox(idx));
         card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
         fragment.appendChild(card);
@@ -3128,7 +3166,7 @@
         img.src = srcUrl;
         img.alt = titleText;
         img.decoding = 'async';
-        attachSmoothImageLoad(img, null, item.src, currentRenderToken, false);
+        attachSmoothImageLoad(img, null, item.src, currentRenderToken, false, false);
         lbMediaWrap.appendChild(img);
       }
       lbTitle.textContent = '';
@@ -3205,17 +3243,29 @@
       }
     });
 
+    function foldersSnapshot(list) {
+      return JSON.stringify(list.map((f) => [f.title, f.cover, f.items ? f.items.length : 0]));
+    }
+
+    let lastFoldersSnapshot = foldersSnapshot(folders);
+
     async function loadCollections() {
       try {
         const res = await fetch('./collections.json', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length) {
+            const nextSnapshot = foldersSnapshot(data);
             folders = data;
+            if (nextSnapshot !== lastFoldersSnapshot) {
+              lastFoldersSnapshot = nextSnapshot;
+              if (currentFolderIndex === null) {
+                renderFolders();
+              }
+            }
           }
         }
       } catch (err) {}
-      renderFolders();
       syncFastScroll();
     }
 
@@ -3246,82 +3296,6 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-  </script>
-
-  <script>
-    (function () {
-      const pasangAsli = attachSmoothImageLoad;
-      const proxyLoadedCache = new Set();
-
-      attachSmoothImageLoad = function (img, wrap, rawSrc, token, defer) {
-        if (!wrap || !rawSrc) {
-          return pasangAsli(img, wrap, rawSrc, token, defer);
-        }
-
-        const asli = new URL(mediaUrl(rawSrc), location.href).href;
-        const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(asli) + '&w=400&q=60&output=webp';
-        const isAlreadyReady =
-          loadedSrcCache.has(rawSrc) ||
-          proxyLoadedCache.has(proxyUrl) ||
-          (img.complete && img.naturalWidth > 0);
-
-        const markReady = () => {
-          loadedSrcCache.add(rawSrc);
-          proxyLoadedCache.add(img.currentSrc || img.src || proxyUrl);
-          img.classList.add('loaded');
-          wrap.classList.remove('error', 'is-offscreen');
-          wrap.classList.add('loaded');
-          const errBox = wrap.querySelector('.thumb-error-msg');
-          if (errBox) errBox.remove();
-        };
-
-        const onProxyError = (e) => {
-          if (img.dataset.wsrvFallbackDone) return;
-          img.dataset.wsrvFallbackDone = '1';
-          e.stopImmediatePropagation();
-          img.addEventListener('load', markReady, { once: true });
-          img.src = asli;
-        };
-
-        img.addEventListener('load', markReady, { once: true });
-        img.addEventListener('error', onProxyError, { once: true });
-
-        if (!isAlreadyReady && img.src !== proxyUrl) {
-          img.dataset.wsrvFallbackDone = '';
-          img.src = proxyUrl;
-        }
-
-        pasangAsli(img, wrap, rawSrc, token, false);
-
-        if (img.complete && img.naturalWidth > 0) {
-          markReady();
-        }
-      };
-
-      const prevSnapshot = JSON.stringify(folders.map((f) => [f.title, f.cover, f.items.length]));
-      loadCollections = async function () {
-        try {
-          const res = await fetch('./collections.json', { cache: 'no-store' });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length) {
-              const nextSnapshot = JSON.stringify(data.map((f) => [f.title, f.cover, f.items.length]));
-              folders = data;
-              if (nextSnapshot !== prevSnapshot && currentFolderIndex === null) {
-                renderFolders();
-              }
-              syncFastScroll();
-              return;
-            }
-          }
-        } catch (err) {}
-        syncFastScroll();
-      };
-
-      if (currentFolderIndex === null) {
-        renderFolders();
-      }
-    })();
   </script>
 </body>
 </html>
