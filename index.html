@@ -2152,7 +2152,11 @@
     let particles = [];
     let particlesRafId = null;
 
-    // Culling & decode queue (game-like frustum culling for cards)
+    // Cache status gambar agar balik dari koleksi tidak loading ulang
+    const loadedSrcCache = new Set();
+    const failedSrcCache = new Set();
+
+    // Culling & decode queue
     const MAX_CONCURRENT_DECODE = 2;
     let activeDecodes = 0;
     const decodeQueue = [];
@@ -2243,6 +2247,10 @@
 
     function attachSmoothImageLoad(img, wrap, rawSrc = '', token = currentRenderToken, deferDecode = false) {
       const reveal = () => {
+        if (rawSrc) {
+          loadedSrcCache.add(rawSrc);
+          failedSrcCache.delete(rawSrc);
+        }
         img.classList.add('loaded');
         if (wrap) {
           wrap.classList.remove('error', 'is-offscreen');
@@ -2253,6 +2261,7 @@
       };
 
       const handleError = () => {
+        if (rawSrc) failedSrcCache.add(rawSrc);
         if (!wrap) return;
         const t = i18n[currentLang] || i18n.en;
         wrap.classList.add('loaded', 'error');
@@ -2280,7 +2289,7 @@
 
       const onReady = () => {
         if (token !== currentRenderToken) return;
-        if (deferDecode) {
+        if (deferDecode && !(rawSrc && loadedSrcCache.has(rawSrc))) {
           decodeQueue.push({ img, reveal, token });
           pumpDecodeQueue();
         } else {
@@ -2979,11 +2988,12 @@
         const sourceLine = folder.source
           ? `<div class="card-source">${t.sourceLabel}: ${escapeHtml(folder.source)}</div>`
           : '';
+        const cachedOk = loadedSrcCache.has(folder.cover);
         const card = document.createElement('article');
         card.className = 'card';
         card.innerHTML = `
-          <div class="thumb-wrap">
-            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="lazy" decoding="async" />
+          <div class="thumb-wrap${cachedOk ? ' loaded' : ''}">
+            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" class="${cachedOk ? 'loaded' : ''}" />
             <span class="badge">${folder.items.length} ${fileUnit}</span>
           </div>
           <div class="card-body">
@@ -2997,7 +3007,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, folder.cover, token, true);
+        attachSmoothImageLoad(img, wrap, folder.cover, token, !cachedOk);
         card.addEventListener('click', () => {
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
@@ -3061,10 +3071,11 @@
         const rawThumb = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
         const thumbSrc = mediaUrl(rawThumb);
         const altText = formatItemTitle(item);
-        const loadMode = idx < 3 ? 'eager' : 'lazy';
+        const cachedOk = loadedSrcCache.has(rawThumb);
+        const loadMode = (idx < 3 || cachedOk) ? 'eager' : 'lazy';
         card.innerHTML = `
-          <div class="thumb-wrap">
-            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="${loadMode}" decoding="async" />
+          <div class="thumb-wrap${cachedOk ? ' loaded' : ''}">
+            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="${loadMode}" decoding="async" class="${cachedOk ? 'loaded' : ''}" />
             <span class="badge">${item.type === 'video' ? 'VIDEO' : 'HD'}</span>
             ${item.type === 'video' ? '<div class="play-icon">▶</div>' : ''}
           </div>
@@ -3074,7 +3085,7 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3);
+        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3 && !cachedOk);
         wrap.addEventListener('click', () => openLightbox(idx));
         card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
         fragment.appendChild(card);
@@ -3243,8 +3254,8 @@
     attachSmoothImageLoad = function (img, wrap, rawSrc, token, defer) {
       if (wrap && rawSrc) {
         const asli = new URL(mediaUrl(rawSrc), location.href).href;
+        const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(asli) + '&w=400&q=60&output=webp';
 
-        // kalau thumbnail gagal, pakai file asli
         img.addEventListener('error', (e) => {
           if (img.dataset.wsrvFallbackDone) return;
           img.dataset.wsrvFallbackDone = '1';
@@ -3252,7 +3263,9 @@
           img.src = asli;
         }, { once: true });
 
-        img.src = 'https://wsrv.nl/?url=' + encodeURIComponent(asli) + '&w=400&q=60&output=webp';
+        if (!loadedSrcCache.has(rawSrc) && img.src !== proxyUrl) {
+          img.src = proxyUrl;
+        }
       }
       pasangAsli(img, wrap, rawSrc, token, defer);
     };
