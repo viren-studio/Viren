@@ -3236,5 +3236,28 @@
       });
     }
   </script>
+
+  <script>
+    const pasangAsli = attachSmoothImageLoad;
+
+    attachSmoothImageLoad = function (img, wrap, rawSrc, token, defer) {
+      if (wrap && rawSrc) {
+        const asli = new URL(mediaUrl(rawSrc), location.href).href;
+
+        // kalau thumbnail gagal, pakai file asli
+        img.addEventListener('error', (e) => {
+          if (img.dataset.wsrvFallbackDone) return;
+          img.dataset.wsrvFallbackDone = '1';
+          e.stopImmediatePropagation();
+          img.src = asli;
+        }, { once: true });
+
+        img.src = 'https://wsrv.nl/?url=' + encodeURIComponent(asli) + '&w=400&q=60&output=webp';
+      }
+      pasangAsli(img, wrap, rawSrc, token, defer);
+    };
+
+    renderFolders();
+  </script>
 </body>
 </html>
