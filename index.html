@@ -603,7 +603,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
-      padding-bottom: 3rem;
+      padding-bottom: 2rem;
       align-items: stretch;
       contain: layout style;
     }
@@ -613,6 +613,45 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1.25rem;
       }
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0 0 3rem;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      background: rgba(124, 179, 255, 0.11);
+      border: 1px solid rgba(124, 179, 255, 0.32);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #070b14;
+      box-shadow: 0 0 14px rgba(124, 179, 255, 0.36);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .card {
@@ -1482,6 +1521,12 @@
     <button class="download-all-btn" id="downloadAllBtn" type="button" hidden>↓ Download All (.ZIP)</button>
 
     <section class="grid" id="grid"></section>
+
+    <nav class="pagination-bar" id="paginationBar" aria-label="Collection pages" hidden>
+      <button class="page-btn" id="prevPageBtn" type="button">← Prev</button>
+      <span class="page-info" id="pageInfo">1 / 1</span>
+      <button class="page-btn" id="nextPageBtn" type="button">Next →</button>
+    </nav>
   </main>
 
   <div class="fast-scroll-track" id="fastScrollTrack" aria-hidden="true">
@@ -1588,6 +1633,7 @@
 
   <script>
     const GACHA_ENABLED = false;
+    const COLLECTIONS_PER_PAGE = 10;
 
     const i18n = {
       en: {
@@ -2080,6 +2126,10 @@
     const searchIcon = document.getElementById('searchIcon');
     const searchClearBtn = document.getElementById('searchClearBtn');
     const grid = document.getElementById('grid');
+    const paginationBar = document.getElementById('paginationBar');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const pageInfo = document.getElementById('pageInfo');
     const backBtn = document.getElementById('backBtn');
     const sectionTitle = document.getElementById('sectionTitle');
     const countBadge = document.getElementById('countBadge');
@@ -2135,6 +2185,7 @@
     let fsHideTimer = null;
 
     let currentFolderIndex = null;
+    let currentPage = 1;
     let currentIndex = 0;
     let isDownloadingAll = false;
     let searchQuery = '';
@@ -2152,12 +2203,10 @@
     let particles = [];
     let particlesRafId = null;
 
-    // Cache status gambar agar balik dari koleksi tidak loading ulang
     const loadedSrcCache = new Set();
     const failedSrcCache = new Set();
     const proxyLoadedCache = new Set();
 
-    // Culling & decode queue
     const MAX_CONCURRENT_DECODE = 2;
     let activeDecodes = 0;
     const decodeQueue = [];
@@ -2448,6 +2497,7 @@
 
     function commitMobileSearch() {
       searchQuery = searchInput.value.trim().toLowerCase();
+      currentPage = 1;
       syncSearchIcons();
       if (currentFolderIndex === null) {
         renderFolders();
@@ -2472,6 +2522,7 @@
 
     searchInput.addEventListener('input', () => {
       searchQuery = searchInput.value.trim().toLowerCase();
+      currentPage = 1;
       syncSearchIcons();
       if (currentFolderIndex === null) {
         renderFolders();
@@ -2481,12 +2532,22 @@
     searchClearBtn.addEventListener('click', () => {
       searchInput.value = '';
       searchQuery = '';
+      currentPage = 1;
       syncSearchIcons();
       searchInput.focus();
       if (currentFolderIndex === null) {
         renderFolders();
       }
     });
+
+    function goToCollectionPage(page) {
+      currentPage = Math.max(1, page);
+      renderFolders();
+      document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    prevPageBtn.addEventListener('click', () => goToCollectionPage(currentPage - 1));
+    nextPageBtn.addEventListener('click', () => goToCollectionPage(currentPage + 1));
 
     function safeExternalUrl(url) {
       if (!url) return '';
@@ -2600,6 +2661,8 @@
       heroBtn.textContent = t.heroBtn;
       searchInput.placeholder = t.searchPlaceholder;
       backBtn.textContent = t.back;
+      prevPageBtn.textContent = t.prev;
+      nextPageBtn.textContent = t.next;
       if (!isDownloadingAll) {
         downloadAllBtn.textContent = t.downloadAll;
       }
@@ -3011,12 +3074,24 @@
       const cards = [];
 
       if (filtered.length === 0) {
+        paginationBar.hidden = true;
         grid.innerHTML = `<div class="empty-state">${escapeHtml(t.noResults)}</div>`;
         requestAnimationFrame(syncFastScroll);
         return;
       }
 
-      filtered.forEach(({ folder, idx }) => {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / COLLECTIONS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * COLLECTIONS_PER_PAGE;
+      const paged = filtered.slice(startIdx, startIdx + COLLECTIONS_PER_PAGE);
+
+      paginationBar.hidden = filtered.length <= COLLECTIONS_PER_PAGE;
+      pageInfo.textContent = `${currentPage} / ${totalPages}`;
+      prevPageBtn.disabled = currentPage <= 1;
+      nextPageBtn.disabled = currentPage >= totalPages;
+
+      paged.forEach(({ folder, idx }) => {
         const fileUnit = folder.items.length === 1 ? t.fileUnit : t.filesUnit;
         const nameDisplay = folder.cosplayer
           ? `${t.nameLabel}: ${escapeHtml(folder.cosplayer)}`
@@ -3068,6 +3143,7 @@
       currentFolderIndex = folderIndex;
       heroSection.hidden = true;
       searchBar.hidden = true;
+      paginationBar.hidden = true;
       backBtn.hidden = false;
       downloadAllBtn.hidden = false;
       syncBackgroundAnimation();
@@ -3239,6 +3315,8 @@
       if (currentFolderIndex !== null) {
         goBackOrClose('folder', renderFolders);
       } else {
+        currentPage = 1;
+        renderFolders();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
