@@ -1432,7 +1432,8 @@
           <path d="M17.5 4.5h3"></path>
         </svg>
       </button>
-      <video class="hero-video" id="heroVideo" preload="auto" loop muted playsinline poster="banner.jpg">
+      <video class="hero-video" id="heroVideo" preload="metadata" loop muted playsinline poster="banner.jpg">
+        <source src="https://pub-34acfa9ee6eb4ecf97bf551bced5ff41.r2.dev/banner.mp4" type="video/mp4" />
         <source src="banner.mp4" type="video/mp4" />
       </video>
       <div class="hero-content">
@@ -1588,6 +1589,13 @@
 
   <script>
     const GACHA_ENABLED = false;
+    const R2_BASE = 'https://pub-34acfa9ee6eb4ecf97bf551bced5ff41.r2.dev';
+    const R2_SETS = new Set([
+      'Cryengine15 Cosplay Furina - Genshin Impact',
+      'lulu吃上热干面了 Cosplay Columbina - Genshin Impact',
+      'FragileDaisy Cosplay Kurumi Tokisaki - Date A Live',
+      '雪野奏 Cosplay Roxy Migurdia - Mushoku Tensei'
+    ]);
 
     const i18n = {
       en: {
@@ -2087,6 +2095,7 @@
         cosplayer: 'Cryengine15',
         cosplayerUrl: 'https://xhslink.com/o/2cMTx3bNC8R',
         source: 'Xiaohongshu',
+        useR2: true,
         cover: 'Cryengine15 - Furina 01.png',
         items: [
           { type: 'photo', src: 'Cryengine15 - Furina 01.png', title: '1' },
@@ -2101,6 +2110,7 @@
         cosplayer: 'lulu吃上热干面了',
         cosplayerUrl: 'https://xhslink.com/o/4wIjITl8dbP',
         source: 'Xiaohongshu',
+        useR2: true,
         cover: 'lulu吃上热干面了 - Columbina 01.png',
         items: [
           { type: 'photo', src: 'lulu吃上热干面了 - Columbina 01.png', title: '1' },
@@ -2113,6 +2123,7 @@
         cosplayer: 'FragileDaisy',
         cosplayerUrl: 'https://xhslink.com/o/1B9hsXjW96Q',
         source: 'Xiaohongshu',
+        useR2: true,
         cover: 'FragileDaisy - Kurumi Tokisaki 01.png',
         items: [
           { type: 'photo', src: 'FragileDaisy - Kurumi Tokisaki 01.png', title: '1' },
@@ -2125,6 +2136,7 @@
         cosplayer: '雪野奏',
         cosplayerUrl: 'https://xhslink.com/o/4od9RxsNdaw',
         source: 'Xiaohongshu',
+        useR2: true,
         cover: '雪野奏 - Roxy Migurdia 01.png',
         items: [
           { type: 'photo', src: '雪野奏 - Roxy Migurdia 01.png', title: '1' },
@@ -2253,7 +2265,9 @@
       }
     }
 
-    function attachSmoothImageLoad(img, wrap, rawSrc = '') {
+    function attachSmoothImageLoad(img, wrap, rawSrc = '', fallbackSrc = '') {
+      let triedFallback = false;
+
       const reveal = () => {
         img.classList.add('loaded');
         if (wrap) {
@@ -2265,6 +2279,11 @@
       };
 
       const handleError = () => {
+        if (!triedFallback && fallbackSrc && fallbackSrc !== rawSrc) {
+          triedFallback = true;
+          img.src = encodeURI(fallbackSrc);
+          return;
+        }
         if (!wrap) return;
         const t = i18n[currentLang] || i18n.en;
         wrap.classList.add('loaded', 'error');
@@ -2697,7 +2716,7 @@
         const label = folder.cosplayer || folder.title;
         return `
           <div class="gacha-slot" data-folder-index="${index}">
-            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
+            <img src="${mediaUrl(folder.cover, folder)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
             <div class="gacha-slot-label">${escapeHtml(label)}</div>
           </div>
         `;
@@ -2735,7 +2754,7 @@
         const label = folder.cosplayer || folder.title;
         return `
           <div class="gacha-slot${pos === winnerSlotPos + targetIndex ? ' winner-candidate' : ''}" data-folder-index="${index}" data-pos="${pos}">
-            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
+            <img src="${mediaUrl(folder.cover, folder)}" alt="${escapeHtml(folder.title)}" loading="eager" decoding="async" />
             <div class="gacha-slot-label">${escapeHtml(label)}</div>
           </div>
         `;
@@ -2825,13 +2844,25 @@
       }
     });
 
-    function mediaUrl(path) {
-      return encodeURI(path);
+    function shouldUseR2(folder) {
+      if (!R2_BASE || !folder) return false;
+      if (folder.useR2 === true) return true;
+      return R2_SETS.has(folder.title);
     }
 
-    async function downloadFile(url, filename, event) {
+    function mediaUrl(path, folder = null) {
+      if (!path) return '';
+      if (/^https?:\/\//i.test(path)) return encodeURI(path);
+      const cleanPath = String(path).replace(/^\/+/, '');
+      if (shouldUseR2(folder)) {
+        return `${R2_BASE.replace(/\/+$/, '')}/${encodeURI(cleanPath)}`;
+      }
+      return encodeURI(cleanPath);
+    }
+
+    async function downloadFile(url, filename, event, folder = null) {
       if (event) event.stopPropagation();
-      const encoded = mediaUrl(url);
+      const encoded = mediaUrl(url, folder);
       try {
         const res = await fetch(encoded);
         if (!res.ok) throw new Error('fetch failed');
@@ -2868,7 +2899,7 @@
           const item = folder.items[i];
           downloadAllBtn.textContent = `↓ ${t.downloadingAll} (${i + 1}/${folder.items.length})`;
           try {
-            await downloadFile(item.src, item.src);
+            await downloadFile(item.src, item.src, null, folder);
             okCount++;
           } catch (err) {}
           await new Promise((r) => setTimeout(r, 1100));
@@ -2889,7 +2920,7 @@
         const item = folder.items[i];
         downloadAllBtn.textContent = `↓ ${t.packingZip} (${i + 1}/${folder.items.length})`;
         try {
-          const res = await fetch(mediaUrl(item.src));
+          const res = await fetch(mediaUrl(item.src, folder));
           if (!res.ok) throw new Error('fetch failed');
           const blob = await res.blob();
           const filename = item.src.split('/').pop() || `file-${i + 1}`;
@@ -2912,7 +2943,7 @@
       } else {
         for (let i = 0; i < folder.items.length; i++) {
           const item = folder.items[i];
-          await downloadFile(item.src, item.src);
+          await downloadFile(item.src, item.src, null, folder);
           await new Promise((r) => setTimeout(r, 1100));
         }
       }
@@ -2970,7 +3001,7 @@
         card.className = 'card';
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${mediaUrl(folder.cover)}" alt="${escapeHtml(folder.title)}" loading="lazy" decoding="async" />
+            <img src="${mediaUrl(folder.cover, folder)}" alt="${escapeHtml(folder.title)}" loading="lazy" decoding="async" />
             <span class="badge">${folder.items.length} ${fileUnit}</span>
           </div>
           <div class="card-body">
@@ -2984,7 +3015,8 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, folder.cover);
+        const fallbackCover = shouldUseR2(folder) ? folder.cover : '';
+        attachSmoothImageLoad(img, wrap, folder.cover, fallbackCover);
         card.addEventListener('click', () => {
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
@@ -3039,7 +3071,7 @@
         const card = document.createElement('article');
         card.className = 'card';
         const rawThumb = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
-        const thumbSrc = mediaUrl(rawThumb);
+        const thumbSrc = mediaUrl(rawThumb, folder);
         const altText = formatItemTitle(item);
         card.innerHTML = `
           <div class="thumb-wrap">
@@ -3053,9 +3085,10 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, rawThumb);
+        const fallbackThumb = shouldUseR2(folder) ? rawThumb : '';
+        attachSmoothImageLoad(img, wrap, rawThumb, fallbackThumb);
         wrap.addEventListener('click', () => openLightbox(idx));
-        card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
+        card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e, folder));
         grid.appendChild(card);
       });
 
@@ -3079,7 +3112,7 @@
       const folder = folders[currentFolderIndex];
       const item = folder.items[currentIndex];
       const titleText = formatItemTitle(item);
-      const srcUrl = mediaUrl(item.src);
+      const srcUrl = mediaUrl(item.src, folder);
       lbMediaWrap.innerHTML = '';
       if (item.type === 'video') {
         const video = document.createElement('video');
@@ -3092,7 +3125,8 @@
         img.src = srcUrl;
         img.alt = titleText;
         img.decoding = 'async';
-        attachSmoothImageLoad(img, null, item.src);
+        const fallbackSrc = shouldUseR2(folder) ? item.src : '';
+        attachSmoothImageLoad(img, null, item.src, fallbackSrc);
         lbMediaWrap.appendChild(img);
       }
       lbTitle.textContent = '';
@@ -3100,7 +3134,7 @@
       lbDownload.setAttribute('download', item.src);
       lbDownload.onclick = (e) => {
         e.preventDefault();
-        downloadFile(item.src, item.src, e);
+        downloadFile(item.src, item.src, e, folder);
       };
     }
 
