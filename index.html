@@ -605,6 +605,7 @@
       gap: 1rem;
       padding-bottom: 3rem;
       align-items: stretch;
+      contain: layout style;
     }
 
     @media (min-width: 720px) {
@@ -624,8 +625,8 @@
       height: 100%;
       min-width: 0;
       box-shadow: 0 0 12px rgba(7, 11, 20, 0.35);
-      transform: translateZ(0);
-      backface-visibility: hidden;
+      content-visibility: auto;
+      contain-intrinsic-size: 280px 390px;
       transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
 
@@ -655,6 +656,7 @@
       cursor: pointer;
     }
 
+    .thumb-wrap.is-offscreen,
     .thumb-wrap.loaded,
     .thumb-wrap.error {
       background: #0a0f1c;
@@ -675,7 +677,7 @@
       object-fit: cover;
       display: block;
       opacity: 0;
-      transition: opacity 0.38s ease;
+      transition: opacity 0.25s ease;
     }
 
     .thumb-wrap img.loaded {
@@ -1588,7 +1590,6 @@
 
   <script>
     const GACHA_ENABLED = false;
-    const R2_BASE = '';
 
     const i18n = {
       en: {
@@ -2237,6 +2238,78 @@
     let particles = [];
     let particlesRafId = null;
 
+    // Culling & decode queue (game-like frustum culling for cards)
+    const MAX_CONCURRENT_DECODE = 2;
+    let activeDecodes = 0;
+    const decodeQueue = [];
+    let cardObserver = null;
+    let currentRenderToken = 0;
+
+    function resetCardCulling() {
+      currentRenderToken += 1;
+      decodeQueue.length = 0;
+      if (cardObserver) {
+        cardObserver.disconnect();
+        cardObserver = null;
+      }
+    }
+
+    function pumpDecodeQueue() {
+      while (activeDecodes < MAX_CONCURRENT_DECODE && decodeQueue.length > 0) {
+        const task = decodeQueue.shift();
+        if (!task || task.token !== currentRenderToken || !task.img.isConnected) continue;
+
+        activeDecodes += 1;
+        const finish = () => {
+          activeDecodes = Math.max(0, activeDecodes - 1);
+          pumpDecodeQueue();
+        };
+
+        if (typeof task.img.decode === 'function') {
+          task.img.decode()
+            .then(() => {
+              if (task.token === currentRenderToken) task.reveal();
+              finish();
+            })
+            .catch(() => {
+              if (task.token === currentRenderToken) task.reveal();
+              finish();
+            });
+        } else {
+          task.reveal();
+          finish();
+        }
+      }
+    }
+
+    function setupCardCulling(cards, token) {
+      if (!('IntersectionObserver' in window)) return;
+      cardObserver = new IntersectionObserver((entries) => {
+        if (token !== currentRenderToken) return;
+        for (const entry of entries) {
+          const card = entry.target;
+          const wrap = card.querySelector('.thumb-wrap');
+          const img = wrap ? wrap.querySelector('img') : null;
+          if (!wrap || !img) continue;
+
+          if (entry.isIntersecting) {
+            wrap.classList.remove('is-offscreen');
+            if (!img.src && img.dataset.src) {
+              img.src = img.dataset.src;
+            }
+          } else {
+            if (!wrap.classList.contains('loaded')) {
+              wrap.classList.add('is-offscreen');
+            }
+          }
+        }
+      }, { rootMargin: '240px 0px' });
+
+      for (const card of cards) {
+        cardObserver.observe(card);
+      }
+    }
+
     function escapeHtml(value) {
       return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -2254,11 +2327,11 @@
       }
     }
 
-    function attachSmoothImageLoad(img, wrap, rawSrc = '') {
+    function attachSmoothImageLoad(img, wrap, rawSrc = '', token = currentRenderToken, deferDecode = false) {
       const reveal = () => {
         img.classList.add('loaded');
         if (wrap) {
-          wrap.classList.remove('error');
+          wrap.classList.remove('error', 'is-offscreen');
           wrap.classList.add('loaded');
           const errBox = wrap.querySelector('.thumb-error-msg');
           if (errBox) errBox.remove();
@@ -2269,6 +2342,7 @@
         if (!wrap) return;
         const t = i18n[currentLang] || i18n.en;
         wrap.classList.add('loaded', 'error');
+        wrap.classList.remove('is-offscreen');
         if (!wrap.querySelector('.thumb-error-msg')) {
           const errBox = document.createElement('div');
           errBox.className = 'thumb-error-msg';
@@ -2290,11 +2364,21 @@
         }
       };
 
+      const onReady = () => {
+        if (token !== currentRenderToken) return;
+        if (deferDecode) {
+          decodeQueue.push({ img, reveal, token });
+          pumpDecodeQueue();
+        } else {
+          reveal();
+        }
+      };
+
       if (img.complete) {
-        if (img.naturalWidth > 0) reveal();
+        if (img.naturalWidth > 0) onReady();
         else handleError();
       } else {
-        img.addEventListener('load', reveal, { once: true });
+        img.addEventListener('load', onReady, { once: true });
         img.addEventListener('error', handleError, { once: true });
       }
     }
@@ -2302,7 +2386,7 @@
     function initParticles() {
       pWidth = pCanvas.width = window.innerWidth;
       pHeight = pCanvas.height = window.innerHeight;
-      const count = Math.min(45, Math.floor((pWidth * pHeight) / 20000));
+      const count = Math.min(32, Math.floor((pWidth * pHeight) / 28000));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * pWidth,
         y: Math.random() * pHeight,
@@ -2314,9 +2398,8 @@
     }
 
     function drawParticles() {
-      if (reduceEffects) {
+      if (reduceEffects || document.hidden || currentFolderIndex !== null) {
         particlesRafId = null;
-        pCtx.clearRect(0, 0, pWidth, pHeight);
         return;
       }
       pCtx.clearRect(0, 0, pWidth, pHeight);
@@ -2337,6 +2420,27 @@
       }
       particlesRafId = requestAnimationFrame(drawParticles);
     }
+
+    function syncBackgroundAnimation() {
+      if (reduceEffects || document.hidden || currentFolderIndex !== null) {
+        if (particlesRafId !== null) {
+          cancelAnimationFrame(particlesRafId);
+          particlesRafId = null;
+        }
+        pCtx.clearRect(0, 0, pWidth || window.innerWidth, pHeight || window.innerHeight);
+        if (heroVideo) heroVideo.pause();
+      } else {
+        if (heroVideo && typeof heroVideo.play === 'function') {
+          heroVideo.play().catch(() => {});
+        }
+        if (particlesRafId === null) {
+          initParticles();
+          drawParticles();
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', syncBackgroundAnimation);
 
     function freezeHeroFrame() {
       if (!heroVideo) return;
@@ -2364,20 +2468,10 @@
       reduceEffectsToggle.checked = enabled;
 
       if (enabled) {
-        if (particlesRafId !== null) {
-          cancelAnimationFrame(particlesRafId);
-          particlesRafId = null;
-        }
-        pCtx.clearRect(0, 0, pWidth || window.innerWidth, pHeight || window.innerHeight);
+        syncBackgroundAnimation();
         freezeHeroFrame();
       } else {
-        if (heroVideo && typeof heroVideo.play === 'function') {
-          heroVideo.play().catch(() => {});
-        }
-        if (particlesRafId === null) {
-          initParticles();
-          drawParticles();
-        }
+        syncBackgroundAnimation();
       }
     }
 
@@ -2827,9 +2921,7 @@
     });
 
     function mediaUrl(path) {
-      if (!path) return '';
-      if (/^https?:\/\//i.test(path)) return encodeURI(path);
-      return encodeURI(String(path).replace(/^\/+/, ''));
+      return encodeURI(path);
     }
 
     async function downloadFile(url, filename, event) {
@@ -2871,7 +2963,7 @@
           const item = folder.items[i];
           downloadAllBtn.textContent = `↓ ${t.downloadingAll} (${i + 1}/${folder.items.length})`;
           try {
-            await downloadFile(item.src, item.src, null);
+            await downloadFile(item.src, item.src);
             okCount++;
           } catch (err) {}
           await new Promise((r) => setTimeout(r, 1100));
@@ -2903,7 +2995,7 @@
 
       if (addedCount > 0) {
         downloadAllBtn.textContent = `↓ ${t.packingZip}...`;
-        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
         const zipUrl = URL.createObjectURL(zipBlob);
         const a = document.createElement('a');
         a.href = zipUrl;
@@ -2915,7 +3007,7 @@
       } else {
         for (let i = 0; i < folder.items.length; i++) {
           const item = folder.items[i];
-          await downloadFile(item.src, item.src, null);
+          await downloadFile(item.src, item.src);
           await new Promise((r) => setTimeout(r, 1100));
         }
       }
@@ -2934,6 +3026,8 @@
     }
 
     function renderFolders() {
+      resetCardCulling();
+      const token = currentRenderToken;
       const t = i18n[currentLang] || i18n.en;
       currentFolderIndex = null;
       heroSection.hidden = false;
@@ -2942,6 +3036,7 @@
       collectionMeta.hidden = true;
       downloadAllBtn.hidden = true;
       sectionTitle.innerHTML = `${camSvgSmall} ${t.album}`;
+      syncBackgroundAnimation();
 
       const filtered = folders
         .map((folder, idx) => ({ folder, idx }))
@@ -2953,7 +3048,8 @@
 
       const fUnit = filtered.length === 1 ? t.folderUnit : t.foldersUnit;
       countBadge.textContent = `${filtered.length} ${fUnit}`;
-      grid.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+      const cards = [];
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="empty-state">${escapeHtml(t.noResults)}</div>`;
@@ -2987,19 +3083,24 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, folder.cover);
+        attachSmoothImageLoad(img, wrap, folder.cover, token, true);
         card.addEventListener('click', () => {
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
         });
-        grid.appendChild(card);
+        fragment.appendChild(card);
+        cards.push(card);
       });
 
+      grid.replaceChildren(fragment);
+      setupCardCulling(cards, token);
       syncBodyPaddingForNavbar();
       requestAnimationFrame(syncFastScroll);
     }
 
     function renderFolderItems(folderIndex, shouldScroll = true) {
+      resetCardCulling();
+      const token = currentRenderToken;
       const t = i18n[currentLang] || i18n.en;
       const folder = folders[folderIndex];
       currentFolderIndex = folderIndex;
@@ -3007,6 +3108,7 @@
       searchBar.hidden = true;
       backBtn.hidden = false;
       downloadAllBtn.hidden = false;
+      syncBackgroundAnimation();
       if (!isDownloadingAll) {
         downloadAllBtn.textContent = t.downloadAll;
       }
@@ -3037,16 +3139,18 @@
       }
       collectionMeta.hidden = !hasMeta;
 
-      grid.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+      const cards = [];
       folder.items.forEach((item, idx) => {
         const card = document.createElement('article');
         card.className = 'card';
         const rawThumb = item.type === 'video' ? (item.thumb || folder.cover) : item.src;
         const thumbSrc = mediaUrl(rawThumb);
         const altText = formatItemTitle(item);
+        const loadMode = idx < 3 ? 'eager' : 'lazy';
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="lazy" decoding="async" />
+            <img src="${thumbSrc}" alt="${escapeHtml(altText)}" loading="${loadMode}" decoding="async" />
             <span class="badge">${item.type === 'video' ? 'VIDEO' : 'HD'}</span>
             ${item.type === 'video' ? '<div class="play-icon">▶</div>' : ''}
           </div>
@@ -3056,11 +3160,15 @@
         `;
         const wrap = card.querySelector('.thumb-wrap');
         const img = wrap.querySelector('img');
-        attachSmoothImageLoad(img, wrap, rawThumb);
+        attachSmoothImageLoad(img, wrap, rawThumb, token, idx >= 3);
         wrap.addEventListener('click', () => openLightbox(idx));
         card.querySelector('.btn-download').addEventListener('click', (e) => downloadFile(item.src, item.src, e));
-        grid.appendChild(card);
+        fragment.appendChild(card);
+        cards.push(card);
       });
+
+      grid.replaceChildren(fragment);
+      setupCardCulling(cards, token);
 
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -3095,7 +3203,7 @@
         img.src = srcUrl;
         img.alt = titleText;
         img.decoding = 'async';
-        attachSmoothImageLoad(img, null, item.src);
+        attachSmoothImageLoad(img, null, item.src, currentRenderToken, false);
         lbMediaWrap.appendChild(img);
       }
       lbTitle.textContent = '';
@@ -3172,6 +3280,20 @@
       }
     });
 
+    async function loadCollections() {
+      try {
+        const res = await fetch('./collections.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            folders = data;
+          }
+        }
+      } catch (err) {}
+      renderFolders();
+      syncFastScroll();
+    }
+
     try {
       history.replaceState({ view: 'home' }, '');
     } catch (err) {}
@@ -3181,13 +3303,14 @@
     syncSearchIcons();
     renderFolders();
     syncFastScroll();
+    loadCollections();
 
     window.addEventListener('resize', () => {
       syncBodyPaddingForNavbar();
       syncFastScroll();
       if (window.innerWidth !== lastWindowWidth) {
         lastWindowWidth = window.innerWidth;
-        if (!reduceEffects) initParticles();
+        if (!reduceEffects && currentFolderIndex === null) initParticles();
       }
     });
     initParticles();
