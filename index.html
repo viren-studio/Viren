@@ -2289,6 +2289,20 @@
         .replace(/'/g, '&#39;');
     }
 
+    function escapeRegExp(value) {
+      return String(value ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function matchesSearch(folder, query) {
+      if (!query) return true;
+      const haystack = `${folder.title} ${folder.cosplayer || ''} ${folder.source || ''}`.toLowerCase();
+      const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return terms.every((term) => {
+        const pattern = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegExp(term)}`, 'u');
+        return pattern.test(haystack);
+      });
+    }
+
     function syncBodyPaddingForNavbar() {
       if (!mainNavbar) return;
       const h = Math.ceil(mainNavbar.getBoundingClientRect().height);
@@ -3112,11 +3126,7 @@
 
       const filtered = folders
         .map((folder, idx) => ({ folder, idx }))
-        .filter(({ folder }) => {
-          if (!searchQuery) return true;
-          const haystack = `${folder.title} ${folder.cosplayer || ''} ${folder.source || ''}`.toLowerCase();
-          return haystack.includes(searchQuery);
-        });
+        .filter(({ folder }) => matchesSearch(folder, searchQuery));
 
       const fUnit = filtered.length === 1 ? t.folderUnit : t.foldersUnit;
       countBadge.textContent = `${filtered.length} ${fUnit}`;
