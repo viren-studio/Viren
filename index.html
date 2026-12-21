@@ -3249,28 +3249,79 @@
   </script>
 
   <script>
-    const pasangAsli = attachSmoothImageLoad;
+    (function () {
+      const pasangAsli = attachSmoothImageLoad;
+      const proxyLoadedCache = new Set();
 
-    attachSmoothImageLoad = function (img, wrap, rawSrc, token, defer) {
-      if (wrap && rawSrc) {
+      attachSmoothImageLoad = function (img, wrap, rawSrc, token, defer) {
+        if (!wrap || !rawSrc) {
+          return pasangAsli(img, wrap, rawSrc, token, defer);
+        }
+
         const asli = new URL(mediaUrl(rawSrc), location.href).href;
         const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(asli) + '&w=400&q=60&output=webp';
+        const isAlreadyReady =
+          loadedSrcCache.has(rawSrc) ||
+          proxyLoadedCache.has(proxyUrl) ||
+          (img.complete && img.naturalWidth > 0);
 
-        img.addEventListener('error', (e) => {
+        const markReady = () => {
+          loadedSrcCache.add(rawSrc);
+          proxyLoadedCache.add(img.currentSrc || img.src || proxyUrl);
+          img.classList.add('loaded');
+          wrap.classList.remove('error', 'is-offscreen');
+          wrap.classList.add('loaded');
+          const errBox = wrap.querySelector('.thumb-error-msg');
+          if (errBox) errBox.remove();
+        };
+
+        const onProxyError = (e) => {
           if (img.dataset.wsrvFallbackDone) return;
           img.dataset.wsrvFallbackDone = '1';
           e.stopImmediatePropagation();
+          img.addEventListener('load', markReady, { once: true });
           img.src = asli;
-        }, { once: true });
+        };
 
-        if (!loadedSrcCache.has(rawSrc) && img.src !== proxyUrl) {
+        img.addEventListener('load', markReady, { once: true });
+        img.addEventListener('error', onProxyError, { once: true });
+
+        if (!isAlreadyReady && img.src !== proxyUrl) {
+          img.dataset.wsrvFallbackDone = '';
           img.src = proxyUrl;
         }
-      }
-      pasangAsli(img, wrap, rawSrc, token, defer);
-    };
 
-    renderFolders();
+        pasangAsli(img, wrap, rawSrc, token, false);
+
+        if (img.complete && img.naturalWidth > 0) {
+          markReady();
+        }
+      };
+
+      const prevSnapshot = JSON.stringify(folders.map((f) => [f.title, f.cover, f.items.length]));
+      loadCollections = async function () {
+        try {
+          const res = await fetch('./collections.json', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length) {
+              const nextSnapshot = JSON.stringify(data.map((f) => [f.title, f.cover, f.items.length]));
+              folders = data;
+              if (nextSnapshot !== prevSnapshot && currentFolderIndex === null) {
+                renderFolders();
+              }
+              syncFastScroll();
+              return;
+            }
+          }
+        } catch (err) {}
+        syncFastScroll();
+      };
+
+      if (currentFolderIndex === null) {
+        renderFolders();
+      }
+    })();
   </script>
 </body>
 </html>
