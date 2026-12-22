@@ -2721,8 +2721,9 @@
 
     function syncBackToTop() {
       const overlayOpen = !lightbox.hidden || !settingsModal.hidden || !noticeModal.hidden || !shinyModal.hidden;
-      const shouldShow = !overlayOpen && window.scrollY > 260;
-      backToTopBtn.classList.toggle('visible', shouldShow);
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const isAtBottom = maxScroll > 260 && (maxScroll - window.scrollY) <= 120;
+      backToTopBtn.classList.toggle('visible', !overlayOpen && isAtBottom);
     }
 
     backToTopBtn.addEventListener('click', () => {
