@@ -2606,7 +2606,7 @@
     }
 
     function drawParticles() {
-      if (reduceEffects || document.hidden || currentFolderIndex !== null) {
+      if (reduceEffects || document.hidden || currentFolderIndex !== null || heroSection.hidden) {
         particlesRafId = null;
         return;
       }
@@ -2640,7 +2640,7 @@
     }
 
     function syncBackgroundAnimation() {
-      if (reduceEffects || document.hidden || currentFolderIndex !== null || !isHeroVisible) {
+      if (reduceEffects || document.hidden || currentFolderIndex !== null || heroSection.hidden || !isHeroVisible) {
         if (particlesRafId !== null) {
           cancelAnimationFrame(particlesRafId);
           particlesRafId = null;
@@ -2702,7 +2702,7 @@
       }
       searchInput.blur();
       if (searchQuery) {
-        document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: reduceEffects ? 'auto' : 'smooth' });
       }
     }
 
@@ -2741,7 +2741,11 @@
     function goToCollectionPage(page) {
       currentPage = Math.max(1, page);
       renderFolders();
-      document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (currentPage === 1 && !searchQuery) {
+        document.getElementById('galeri').scrollIntoView({ behavior: reduceEffects ? 'auto' : 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: reduceEffects ? 'auto' : 'smooth' });
+      }
     }
 
     prevPageBtn.addEventListener('click', () => goToCollectionPage(currentPage - 1));
@@ -3375,7 +3379,8 @@
       const token = currentRenderToken;
       const t = i18n[currentLang] || i18n.en;
       currentFolderIndex = null;
-      heroSection.hidden = false;
+      const showHero = currentPage === 1 && !searchQuery;
+      heroSection.hidden = !showHero;
       searchBar.hidden = false;
       backBtn.hidden = true;
       collectionMeta.hidden = true;
