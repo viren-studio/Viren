@@ -536,9 +536,44 @@
 
     .collection-meta {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: -0.6rem 0 1rem;
+    }
+
+    .meta-text {
+      display: flex;
       flex-direction: column;
       gap: 0.25rem;
-      margin: -0.6rem 0 1rem;
+      min-width: 0;
+    }
+
+    .copy-credit-btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(124, 179, 255, 0.32);
+      background: rgba(124, 179, 255, 0.11);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--glow-soft);
+      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .copy-credit-btn:hover {
+      background: rgba(124, 179, 255, 0.22);
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .copy-credit-btn.copied {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #070b14;
     }
 
     .cosplayer-tag {
@@ -872,6 +907,39 @@
       width: 14px;
       background: var(--accent);
       cursor: grabbing;
+    }
+
+    .back-to-top {
+      position: fixed;
+      left: 1rem;
+      bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(124, 179, 255, 0.38);
+      background: rgba(14, 20, 34, 0.92);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 42;
+      box-shadow: 0 8px 20px rgba(4, 7, 13, 0.55), var(--glow-soft);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease, background 0.2s, border-color 0.2s;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .back-to-top:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #070b14;
     }
 
     footer {
@@ -1297,6 +1365,25 @@
       gap: 0.9rem;
     }
 
+    .lb-counter {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      height: 40px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent-bright);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
     .lb-close {
       position: absolute;
       top: 1rem;
@@ -1513,8 +1600,19 @@
     </div>
 
     <div class="collection-meta" id="collectionMeta" hidden>
-      <span class="cosplayer-tag" id="cosplayerTag"></span>
-      <span class="source-tag" id="sourceTag"></span>
+      <div class="meta-text">
+        <span class="cosplayer-tag" id="cosplayerTag"></span>
+        <span class="source-tag" id="sourceTag"></span>
+      </div>
+      <button class="copy-credit-btn" id="copyCreditBtn" type="button" aria-label="Copy credit" title="Copy credit">
+        <svg id="copyIconDefault" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <svg id="copyIconDone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
     </div>
 
     <button class="download-all-btn" id="downloadAllBtn" type="button" hidden>↓ Download All (.ZIP)</button>
@@ -1527,6 +1625,13 @@
       <button class="page-btn" id="nextPageBtn" type="button">Next →</button>
     </nav>
   </main>
+
+  <button class="back-to-top" id="backToTopBtn" type="button" aria-label="Back to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+  </button>
 
   <div class="fast-scroll-track" id="fastScrollTrack" aria-hidden="true">
     <div class="fast-scroll-thumb" id="fastScrollThumb"></div>
@@ -1620,6 +1725,7 @@
   </div>
 
   <div class="lightbox" id="lightbox" hidden>
+    <span class="lb-counter" id="lbCounter">1 / 1</span>
     <button class="lb-close" id="lbClose" aria-label="Close">&times;</button>
     <div class="lb-media-wrap" id="lbMediaWrap"></div>
     <div class="lb-bar">
@@ -1659,6 +1765,8 @@
         next: 'Next →',
         nameLabel: 'Name',
         sourceLabel: 'Source',
+        copyCredit: 'Copy credit',
+        copiedCredit: 'Copied',
         imageFailed: 'Image failed to load',
         retry: 'Retry',
         noticeTitle: 'Notice',
@@ -1701,6 +1809,8 @@
         next: '下一张 →',
         nameLabel: '名称',
         sourceLabel: '来源',
+        copyCredit: '复制信息',
+        copiedCredit: '已复制',
         imageFailed: '图片加载失败',
         retry: '重试',
         noticeTitle: '声明',
@@ -1743,6 +1853,8 @@
         next: 'Berikutnya →',
         nameLabel: 'Nama',
         sourceLabel: 'Sumber',
+        copyCredit: 'Salin kredit',
+        copiedCredit: 'Tersalin',
         imageFailed: 'Gambar gagal dimuat',
         retry: 'Coba lagi',
         noticeTitle: 'Pemberitahuan',
@@ -1785,6 +1897,8 @@
         next: 'Tiếp →',
         nameLabel: 'Tên',
         sourceLabel: 'Nguồn',
+        copyCredit: 'Sao chép',
+        copiedCredit: 'Đã sao chép',
         imageFailed: 'Không thể tải ảnh',
         retry: 'Thử lại',
         noticeTitle: 'Thông báo',
@@ -1827,6 +1941,8 @@
         next: 'ถัดไป →',
         nameLabel: 'ชื่อ',
         sourceLabel: 'แหล่งที่มา',
+        copyCredit: 'คัดลอกเครดิต',
+        copiedCredit: 'คัดลอกแล้ว',
         imageFailed: 'โหลดรูปภาพไม่สำเร็จ',
         retry: 'ลองใหม่',
         noticeTitle: 'ประกาศ',
@@ -2137,7 +2253,11 @@
     const collectionMeta = document.getElementById('collectionMeta');
     const cosplayerTag = document.getElementById('cosplayerTag');
     const sourceTag = document.getElementById('sourceTag');
+    const copyCreditBtn = document.getElementById('copyCreditBtn');
+    const copyIconDefault = document.getElementById('copyIconDefault');
+    const copyIconDone = document.getElementById('copyIconDone');
     const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const backToTopBtn = document.getElementById('backToTopBtn');
     const homeLogo = document.getElementById('homeLogo');
     const heroSub = document.getElementById('heroSub');
     const heroBtn = document.getElementById('heroBtn');
@@ -2173,6 +2293,7 @@
     const shinyCloseBtn = document.getElementById('shinyCloseBtn');
 
     const lightbox = document.getElementById('lightbox');
+    const lbCounter = document.getElementById('lbCounter');
     const lbMediaWrap = document.getElementById('lbMediaWrap');
     const lbTitle = document.getElementById('lbTitle');
     const lbDownload = document.getElementById('lbDownload');
@@ -2184,6 +2305,7 @@
     const fsThumb = document.getElementById('fastScrollThumb');
     let fsDragging = false;
     let fsHideTimer = null;
+    let copyResetTimer = null;
 
     let currentFolderIndex = null;
     let currentPage = 1;
@@ -2311,7 +2433,6 @@
       }
     }
 
-    // Optimasi #1: proxy wsrv.nl dipakai untuk cover depan dan thumbnail isi koleksi
     function buildThumbUrls(rawSrc, width = 400, quality = 60) {
       const originalUrl = new URL(mediaUrl(rawSrc), location.href).href;
       const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(originalUrl)}&w=${width}&q=${quality}&output=webp`;
@@ -2448,7 +2569,6 @@
       particlesRafId = requestAnimationFrame(drawParticles);
     }
 
-    // Optimasi #2: bungkus <video> banner dengan IntersectionObserver & hindari load() saat reduceEffects aktif
     if ('IntersectionObserver' in window && heroVideo) {
       const heroObserver = new IntersectionObserver((entries) => {
         for (const entry of entries) {
@@ -2577,7 +2697,18 @@
       }
     }
 
+    function syncBackToTop() {
+      const overlayOpen = !lightbox.hidden || !settingsModal.hidden || !noticeModal.hidden || !shinyModal.hidden;
+      const shouldShow = !overlayOpen && window.scrollY > 360;
+      backToTopBtn.classList.toggle('visible', shouldShow);
+    }
+
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduceEffects ? 'auto' : 'smooth' });
+    });
+
     function syncFastScroll() {
+      syncBackToTop();
       const doc = document.documentElement;
       const maxScroll = doc.scrollHeight - window.innerHeight;
       const trackRect = fsTrack.getBoundingClientRect();
@@ -2635,6 +2766,49 @@
     fsThumb.addEventListener('pointercancel', stopFastScrollDrag);
     window.addEventListener('scroll', syncFastScroll, { passive: true });
 
+    async function copyCollectionCredit() {
+      if (currentFolderIndex === null || !folders[currentFolderIndex]) return;
+      const folder = folders[currentFolderIndex];
+      const t = i18n[currentLang] || i18n.en;
+      const parts = [];
+      if (folder.title) parts.push(folder.title);
+      if (folder.cosplayer) parts.push(`${t.nameLabel}: ${folder.cosplayer}`);
+      if (folder.source) parts.push(`${t.sourceLabel}: ${folder.source}`);
+      const safeUrl = safeExternalUrl(folder.cosplayerUrl);
+      if (safeUrl) parts.push(safeUrl);
+      const text = parts.join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+
+      copyCreditBtn.classList.add('copied');
+      copyCreditBtn.setAttribute('aria-label', t.copiedCredit);
+      copyCreditBtn.setAttribute('title', t.copiedCredit);
+      copyIconDefault.hidden = true;
+      copyIconDone.hidden = false;
+
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyCreditBtn.classList.remove('copied');
+        copyCreditBtn.setAttribute('aria-label', t.copyCredit);
+        copyCreditBtn.setAttribute('title', t.copyCredit);
+        copyIconDefault.hidden = false;
+        copyIconDone.hidden = true;
+      }, 1600);
+    }
+
+    copyCreditBtn.addEventListener('click', copyCollectionCredit);
+
     function closeLangMenu() {
       langMenu.hidden = true;
       langBtn.setAttribute('aria-expanded', 'false');
@@ -2681,6 +2855,8 @@
       backBtn.textContent = t.back;
       prevPageBtn.textContent = t.prev;
       nextPageBtn.textContent = t.next;
+      copyCreditBtn.setAttribute('aria-label', t.copyCredit);
+      copyCreditBtn.setAttribute('title', t.copyCredit);
       if (!isDownloadingAll) {
         downloadAllBtn.textContent = t.downloadAll;
       }
@@ -2736,6 +2912,7 @@
     noticeCloseBtn.addEventListener('click', () => {
       sessionStorage.setItem('viren_notice_seen', '1');
       noticeModal.hidden = true;
+      syncBackToTop();
     });
 
     function pushNavState(state) {
@@ -2794,19 +2971,21 @@
         shinyModal.removeAttribute('aria-hidden');
         renderGachaPreviewReel();
       }
+      syncBackToTop();
     });
 
     settingsBtn.addEventListener('click', () => {
       closeLangMenu();
       settingsModal.hidden = false;
+      syncBackToTop();
       pushNavState({ view: 'settings' });
     });
     settingsCloseBtn.addEventListener('click', () => {
-      goBackOrClose('settings', () => { settingsModal.hidden = true; });
+      goBackOrClose('settings', () => { settingsModal.hidden = true; syncBackToTop(); });
     });
     settingsModal.addEventListener('click', (e) => {
       if (e.target === settingsModal) {
-        goBackOrClose('settings', () => { settingsModal.hidden = true; });
+        goBackOrClose('settings', () => { settingsModal.hidden = true; syncBackToTop(); });
       }
     });
 
@@ -2926,6 +3105,7 @@
       closeLangMenu();
       shinyModal.hidden = false;
       shinyModal.removeAttribute('aria-hidden');
+      syncBackToTop();
       renderGachaPreviewReel();
       pushNavState({ view: 'shiny' });
     });
@@ -2947,6 +3127,7 @@
       goBackOrClose('shiny', () => {
         shinyModal.hidden = true;
         shinyModal.setAttribute('aria-hidden', 'true');
+        syncBackToTop();
       });
     });
 
@@ -2956,6 +3137,7 @@
         goBackOrClose('shiny', () => {
           shinyModal.hidden = true;
           shinyModal.setAttribute('aria-hidden', 'true');
+          syncBackToTop();
         });
       }
     });
@@ -2964,7 +3146,6 @@
       return encodeURI(path);
     }
 
-    // Optimasi #4: lazy-load JSZip hanya saat tombol Download All (.ZIP) ditekan
     function loadJSZip() {
       if (typeof JSZip !== 'undefined') return Promise.resolve(JSZip);
       if (jszipPromise) return jszipPromise;
@@ -3091,7 +3272,6 @@
       return `${prefix} ${item.title}`;
     }
 
-    // Optimasi #5: prefetch cover halaman berikutnya saat idle
     function scheduleNextPagePrefetch(nextSlice) {
       if (!nextSlice || !nextSlice.length) return;
       const run = () => {
@@ -3238,6 +3418,9 @@
         sourceTag.hidden = true;
       }
       collectionMeta.hidden = !hasMeta;
+      copyCreditBtn.classList.remove('copied');
+      copyIconDefault.hidden = false;
+      copyIconDone.hidden = true;
 
       const fragment = document.createDocumentFragment();
       const cards = [];
@@ -3280,11 +3463,28 @@
       requestAnimationFrame(syncFastScroll);
     }
 
+    function preloadAdjacentLightboxItems(folder, idx) {
+      if (!folder || !folder.items || folder.items.length <= 1) return;
+      const len = folder.items.length;
+      const neighbors = [(idx + 1) % len, (idx - 1 + len) % len];
+      for (const nIdx of neighbors) {
+        const neighbor = folder.items[nIdx];
+        if (!neighbor || neighbor.type === 'video') continue;
+        const url = mediaUrl(neighbor.src);
+        if (prefetchedUrls.has(url) || loadedSrcCache.has(neighbor.src)) continue;
+        prefetchedUrls.add(url);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      }
+    }
+
     function openLightbox(index) {
       if (currentFolderIndex === null) return;
       currentIndex = index;
       updateLightbox();
       lightbox.hidden = false;
+      syncBackToTop();
       pushNavState({ view: 'lightbox', folderIndex: currentFolderIndex, index });
     }
 
@@ -3293,6 +3493,7 @@
       const item = folder.items[currentIndex];
       const titleText = formatItemTitle(item);
       const srcUrl = mediaUrl(item.src);
+      lbCounter.textContent = `${currentIndex + 1} / ${folder.items.length}`;
       lbMediaWrap.innerHTML = '';
       if (item.type === 'video') {
         const video = document.createElement('video');
@@ -3315,11 +3516,13 @@
         e.preventDefault();
         downloadFile(item.src, item.src, e);
       };
+      preloadAdjacentLightboxItems(folder, currentIndex);
     }
 
     function closeLightboxUI() {
       lightbox.hidden = true;
       lbMediaWrap.innerHTML = '';
+      syncBackToTop();
     }
 
     function closeLightbox() {
@@ -3388,7 +3591,6 @@
       return JSON.stringify(list.map((f) => [f.title, f.cover, f.items ? f.items.length : 0]));
     }
 
-    // Optimasi #5: boot instan dari sessionStorage lalu sinkronisasi dengan collections.json
     try {
       const cachedJson = sessionStorage.getItem(COLLECTIONS_CACHE_KEY);
       if (cachedJson) {
