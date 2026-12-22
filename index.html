@@ -536,41 +536,40 @@
 
     .collection-meta {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      flex-direction: column;
+      gap: 0.38rem;
       margin: -0.6rem 0 1rem;
     }
 
-    .meta-text {
+    .meta-row {
       display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
       min-width: 0;
     }
 
-    .copy-credit-btn {
+    .copy-mini-btn {
       flex-shrink: 0;
-      width: 36px;
-      height: 36px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 1px solid rgba(124, 179, 255, 0.32);
-      background: rgba(124, 179, 255, 0.11);
+      border: 1px solid rgba(124, 179, 255, 0.28);
+      background: rgba(124, 179, 255, 0.1);
       color: var(--accent);
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: var(--glow-soft);
       transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
     }
 
-    .copy-credit-btn:hover {
+    .copy-mini-btn:hover {
       background: rgba(124, 179, 255, 0.22);
       border-color: var(--accent);
-      transform: scale(1.05);
+      transform: scale(1.06);
     }
 
-    .copy-credit-btn.copied {
+    .copy-mini-btn.copied {
       background: var(--accent);
       border-color: var(--accent);
       color: #070b14;
@@ -581,6 +580,8 @@
       font-size: 0.92rem;
       font-weight: 500;
       display: block;
+      min-width: 0;
+      word-break: break-word;
     }
 
     .cosplayer-link {
@@ -599,6 +600,8 @@
       color: var(--muted);
       font-size: 0.85rem;
       display: block;
+      min-width: 0;
+      word-break: break-word;
     }
 
     .download-all-btn {
@@ -911,32 +914,34 @@
 
     .back-to-top {
       position: fixed;
-      left: 1rem;
+      left: 50%;
       bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      border: 1px solid rgba(124, 179, 255, 0.38);
-      background: rgba(14, 20, 34, 0.92);
+      border: 1px solid rgba(124, 179, 255, 0.42);
+      background: rgba(14, 20, 34, 0.78);
       color: var(--accent-bright);
       display: grid;
       place-items: center;
       cursor: pointer;
       z-index: 42;
-      box-shadow: 0 8px 20px rgba(4, 7, 13, 0.55), var(--glow-soft);
+      box-shadow: 0 6px 18px rgba(4, 7, 13, 0.5), var(--glow-soft);
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px);
+      transform: translate(-50%, 10px);
       transition: opacity 0.22s ease, transform 0.22s ease, background 0.2s, border-color 0.2s;
     }
 
     .back-to-top.visible {
-      opacity: 1;
+      opacity: 0.48;
       pointer-events: auto;
-      transform: translateY(0);
+      transform: translate(-50%, 0);
     }
 
-    .back-to-top:hover {
+    .back-to-top.visible:hover,
+    .back-to-top.visible:active {
+      opacity: 1;
       background: var(--accent);
       border-color: var(--accent);
       color: #070b14;
@@ -1600,19 +1605,30 @@
     </div>
 
     <div class="collection-meta" id="collectionMeta" hidden>
-      <div class="meta-text">
+      <div class="meta-row" id="cosplayerRow" hidden>
         <span class="cosplayer-tag" id="cosplayerTag"></span>
-        <span class="source-tag" id="sourceTag"></span>
+        <button class="copy-mini-btn" id="copyNameBtn" type="button" aria-label="Copy name" title="Copy name">
+          <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
       </div>
-      <button class="copy-credit-btn" id="copyCreditBtn" type="button" aria-label="Copy credit" title="Copy credit">
-        <svg id="copyIconDefault" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-        </svg>
-        <svg id="copyIconDone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden>
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      </button>
+      <div class="meta-row" id="sourceRow" hidden>
+        <span class="source-tag" id="sourceTag"></span>
+        <button class="copy-mini-btn" id="copySourceBtn" type="button" aria-label="Copy source" title="Copy source">
+          <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <button class="download-all-btn" id="downloadAllBtn" type="button" hidden>↓ Download All (.ZIP)</button>
@@ -1627,7 +1643,7 @@
   </main>
 
   <button class="back-to-top" id="backToTopBtn" type="button" aria-label="Back to top" title="Back to top">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="12" y1="19" x2="12" y2="5"></line>
       <polyline points="5 12 12 5 19 12"></polyline>
     </svg>
@@ -1765,8 +1781,9 @@
         next: 'Next →',
         nameLabel: 'Name',
         sourceLabel: 'Source',
-        copyCredit: 'Copy credit',
-        copiedCredit: 'Copied',
+        copyName: 'Copy name',
+        copySource: 'Copy source',
+        copied: 'Copied',
         imageFailed: 'Image failed to load',
         retry: 'Retry',
         noticeTitle: 'Notice',
@@ -1809,8 +1826,9 @@
         next: '下一张 →',
         nameLabel: '名称',
         sourceLabel: '来源',
-        copyCredit: '复制信息',
-        copiedCredit: '已复制',
+        copyName: '复制名称',
+        copySource: '复制来源',
+        copied: '已复制',
         imageFailed: '图片加载失败',
         retry: '重试',
         noticeTitle: '声明',
@@ -1853,8 +1871,9 @@
         next: 'Berikutnya →',
         nameLabel: 'Nama',
         sourceLabel: 'Sumber',
-        copyCredit: 'Salin kredit',
-        copiedCredit: 'Tersalin',
+        copyName: 'Salin nama',
+        copySource: 'Salin sumber',
+        copied: 'Tersalin',
         imageFailed: 'Gambar gagal dimuat',
         retry: 'Coba lagi',
         noticeTitle: 'Pemberitahuan',
@@ -1897,8 +1916,9 @@
         next: 'Tiếp →',
         nameLabel: 'Tên',
         sourceLabel: 'Nguồn',
-        copyCredit: 'Sao chép',
-        copiedCredit: 'Đã sao chép',
+        copyName: 'Sao chép tên',
+        copySource: 'Sao chép nguồn',
+        copied: 'Đã sao chép',
         imageFailed: 'Không thể tải ảnh',
         retry: 'Thử lại',
         noticeTitle: 'Thông báo',
@@ -1941,8 +1961,9 @@
         next: 'ถัดไป →',
         nameLabel: 'ชื่อ',
         sourceLabel: 'แหล่งที่มา',
-        copyCredit: 'คัดลอกเครดิต',
-        copiedCredit: 'คัดลอกแล้ว',
+        copyName: 'คัดลอกชื่อ',
+        copySource: 'คัดลอกแหล่งที่มา',
+        copied: 'คัดลอกแล้ว',
         imageFailed: 'โหลดรูปภาพไม่สำเร็จ',
         retry: 'ลองใหม่',
         noticeTitle: 'ประกาศ',
@@ -2251,11 +2272,12 @@
     const sectionTitle = document.getElementById('sectionTitle');
     const countBadge = document.getElementById('countBadge');
     const collectionMeta = document.getElementById('collectionMeta');
+    const cosplayerRow = document.getElementById('cosplayerRow');
+    const sourceRow = document.getElementById('sourceRow');
     const cosplayerTag = document.getElementById('cosplayerTag');
     const sourceTag = document.getElementById('sourceTag');
-    const copyCreditBtn = document.getElementById('copyCreditBtn');
-    const copyIconDefault = document.getElementById('copyIconDefault');
-    const copyIconDone = document.getElementById('copyIconDone');
+    const copyNameBtn = document.getElementById('copyNameBtn');
+    const copySourceBtn = document.getElementById('copySourceBtn');
     const downloadAllBtn = document.getElementById('downloadAllBtn');
     const backToTopBtn = document.getElementById('backToTopBtn');
     const homeLogo = document.getElementById('homeLogo');
@@ -2305,9 +2327,9 @@
     const fsThumb = document.getElementById('fastScrollThumb');
     let fsDragging = false;
     let fsHideTimer = null;
-    let copyResetTimer = null;
 
     let currentFolderIndex = null;
+    let lastHomeScrollY = 0;
     let currentPage = 1;
     let currentIndex = 0;
     let isDownloadingAll = false;
@@ -2699,7 +2721,7 @@
 
     function syncBackToTop() {
       const overlayOpen = !lightbox.hidden || !settingsModal.hidden || !noticeModal.hidden || !shinyModal.hidden;
-      const shouldShow = !overlayOpen && window.scrollY > 360;
+      const shouldShow = !overlayOpen && window.scrollY > 260;
       backToTopBtn.classList.toggle('visible', shouldShow);
     }
 
@@ -2766,18 +2788,9 @@
     fsThumb.addEventListener('pointercancel', stopFastScrollDrag);
     window.addEventListener('scroll', syncFastScroll, { passive: true });
 
-    async function copyCollectionCredit() {
-      if (currentFolderIndex === null || !folders[currentFolderIndex]) return;
-      const folder = folders[currentFolderIndex];
+    async function copyTextWithFeedback(text, btn, defaultLabel) {
+      if (!text || !btn) return;
       const t = i18n[currentLang] || i18n.en;
-      const parts = [];
-      if (folder.title) parts.push(folder.title);
-      if (folder.cosplayer) parts.push(`${t.nameLabel}: ${folder.cosplayer}`);
-      if (folder.source) parts.push(`${t.sourceLabel}: ${folder.source}`);
-      const safeUrl = safeExternalUrl(folder.cosplayerUrl);
-      if (safeUrl) parts.push(safeUrl);
-      const text = parts.join('\n');
-
       try {
         await navigator.clipboard.writeText(text);
       } catch (err) {
@@ -2791,23 +2804,47 @@
         ta.remove();
       }
 
-      copyCreditBtn.classList.add('copied');
-      copyCreditBtn.setAttribute('aria-label', t.copiedCredit);
-      copyCreditBtn.setAttribute('title', t.copiedCredit);
-      copyIconDefault.hidden = true;
-      copyIconDone.hidden = false;
+      const iconCopy = btn.querySelector('.icon-copy');
+      const iconCheck = btn.querySelector('.icon-check');
+      btn.classList.add('copied');
+      btn.setAttribute('aria-label', t.copied);
+      btn.setAttribute('title', t.copied);
+      if (iconCopy) iconCopy.hidden = true;
+      if (iconCheck) iconCheck.hidden = false;
 
-      clearTimeout(copyResetTimer);
-      copyResetTimer = setTimeout(() => {
-        copyCreditBtn.classList.remove('copied');
-        copyCreditBtn.setAttribute('aria-label', t.copyCredit);
-        copyCreditBtn.setAttribute('title', t.copyCredit);
-        copyIconDefault.hidden = false;
-        copyIconDone.hidden = true;
-      }, 1600);
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.setAttribute('aria-label', defaultLabel);
+        btn.setAttribute('title', defaultLabel);
+        if (iconCopy) iconCopy.hidden = false;
+        if (iconCheck) iconCheck.hidden = true;
+      }, 1500);
     }
 
-    copyCreditBtn.addEventListener('click', copyCollectionCredit);
+    function resetMiniCopyBtn(btn, label) {
+      if (!btn) return;
+      clearTimeout(btn._copyTimer);
+      btn.classList.remove('copied');
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      const iconCopy = btn.querySelector('.icon-copy');
+      const iconCheck = btn.querySelector('.icon-check');
+      if (iconCopy) iconCopy.hidden = false;
+      if (iconCheck) iconCheck.hidden = true;
+    }
+
+    copyNameBtn.addEventListener('click', () => {
+      if (currentFolderIndex === null || !folders[currentFolderIndex]) return;
+      const t = i18n[currentLang] || i18n.en;
+      copyTextWithFeedback(folders[currentFolderIndex].cosplayer || '', copyNameBtn, t.copyName);
+    });
+
+    copySourceBtn.addEventListener('click', () => {
+      if (currentFolderIndex === null || !folders[currentFolderIndex]) return;
+      const t = i18n[currentLang] || i18n.en;
+      copyTextWithFeedback(folders[currentFolderIndex].source || '', copySourceBtn, t.copySource);
+    });
 
     function closeLangMenu() {
       langMenu.hidden = true;
@@ -2855,8 +2892,10 @@
       backBtn.textContent = t.back;
       prevPageBtn.textContent = t.prev;
       nextPageBtn.textContent = t.next;
-      copyCreditBtn.setAttribute('aria-label', t.copyCredit);
-      copyCreditBtn.setAttribute('title', t.copyCredit);
+      copyNameBtn.setAttribute('aria-label', t.copyName);
+      copyNameBtn.setAttribute('title', t.copyName);
+      copySourceBtn.setAttribute('aria-label', t.copySource);
+      copySourceBtn.setAttribute('title', t.copySource);
       if (!isDownloadingAll) {
         downloadAllBtn.textContent = t.downloadAll;
       }
@@ -2947,7 +2986,7 @@
 
       if (!state || state.view === 'home') {
         if (currentFolderIndex !== null) {
-          renderFolders();
+          renderFolders(true);
         }
       } else if (state.view === 'folder') {
         if (typeof state.folderIndex === 'number' && folders[state.folderIndex]) {
@@ -3115,6 +3154,7 @@
     gachaOpenBtn.addEventListener('click', () => {
       if (!GACHA_ENABLED || gachaPickedIndex === null || !folders[gachaPickedIndex]) return;
       const idx = gachaPickedIndex;
+      lastHomeScrollY = window.scrollY;
       stopGachaSpin();
       shinyModal.hidden = true;
       shinyModal.setAttribute('aria-hidden', 'true');
@@ -3291,7 +3331,7 @@
       }
     }
 
-    function renderFolders() {
+    function renderFolders(restoreScroll = false) {
       resetCardCulling();
       const token = currentRenderToken;
       const t = i18n[currentLang] || i18n.en;
@@ -3363,6 +3403,7 @@
         const img = wrap.querySelector('img');
         attachSmoothImageLoad(img, wrap, folder.cover, token, !cachedOk, true, 400, 60);
         card.addEventListener('click', () => {
+          lastHomeScrollY = window.scrollY;
           renderFolderItems(idx);
           pushNavState({ view: 'folder', folderIndex: idx });
         });
@@ -3374,7 +3415,15 @@
       setupCardCulling(cards, token);
       scheduleNextPagePrefetch(nextPaged);
       syncBodyPaddingForNavbar();
-      requestAnimationFrame(syncFastScroll);
+
+      if (restoreScroll) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: lastHomeScrollY, behavior: 'auto' });
+          syncFastScroll();
+        });
+      } else {
+        requestAnimationFrame(syncFastScroll);
+      }
     }
 
     function renderFolderItems(folderIndex, shouldScroll = true) {
@@ -3404,23 +3453,22 @@
         } else {
           cosplayerTag.textContent = `${t.nameLabel}: ${folder.cosplayer}`;
         }
-        cosplayerTag.hidden = false;
+        cosplayerRow.hidden = false;
         hasMeta = true;
       } else {
-        cosplayerTag.hidden = true;
+        cosplayerRow.hidden = true;
       }
 
       if (folder.source) {
         sourceTag.textContent = `${t.sourceLabel}: ${folder.source}`;
-        sourceTag.hidden = false;
+        sourceRow.hidden = false;
         hasMeta = true;
       } else {
-        sourceTag.hidden = true;
+        sourceRow.hidden = true;
       }
       collectionMeta.hidden = !hasMeta;
-      copyCreditBtn.classList.remove('copied');
-      copyIconDefault.hidden = false;
-      copyIconDone.hidden = true;
+      resetMiniCopyBtn(copyNameBtn, t.copyName);
+      resetMiniCopyBtn(copySourceBtn, t.copySource);
 
       const fragment = document.createDocumentFragment();
       const cards = [];
@@ -3572,17 +3620,17 @@
     }, { passive: true });
 
     backBtn.addEventListener('click', () => {
-      goBackOrClose('folder', renderFolders);
+      goBackOrClose('folder', () => renderFolders(true));
     });
 
     homeLogo.addEventListener('click', (e) => {
       e.preventDefault();
       closeLangMenu();
       if (currentFolderIndex !== null) {
-        goBackOrClose('folder', renderFolders);
+        goBackOrClose('folder', () => renderFolders(true));
       } else {
         currentPage = 1;
-        renderFolders();
+        renderFolders(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
@@ -3617,7 +3665,7 @@
             if (nextSnapshot !== lastFoldersSnapshot) {
               lastFoldersSnapshot = nextSnapshot;
               if (currentFolderIndex === null) {
-                renderFolders();
+                renderFolders(false);
               }
             }
           }
@@ -3633,7 +3681,7 @@
     syncBodyPaddingForNavbar();
     applyStaticText();
     syncSearchIcons();
-    renderFolders();
+    renderFolders(false);
     syncFastScroll();
     loadCollections();
 
